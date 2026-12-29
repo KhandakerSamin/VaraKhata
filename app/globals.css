@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --deep: #0e2a28;
+  --brass: #c6a15b;
+  --stone: #f8f7f4;
+  --ink: #101828;
+  --mist: #e9efea;
+  --line: #e7e2d6;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--stone);
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(198, 161, 91, 0.35);
+}
