@@ -13,18 +13,21 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
       aria-hidden="true"
       className={className}
     >
+      {/* Roofline */}
       <path
-        d="M8 14 L24 36 L40 14"
-        stroke="#C6A15B"
-        strokeWidth="3.5"
+        d="M6 22 L24 8 L42 22"
+        stroke="currentColor"
+        strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* V beneath the roof */}
       <path
-        d="M14 14 H34"
-        stroke="currentColor"
-        strokeWidth="3.5"
+        d="M14 26 L24 39 L34 26"
+        stroke="#C6A15B"
+        strokeWidth="4"
         strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -41,21 +44,28 @@ export default function Logo({
   return (
     <span className={`inline-flex items-center gap-3 ${className}`}>
       <span
-        className={`flex items-center justify-center rounded-xl border ${
-          isLight
-            ? "border-brass/70 text-stone"
-            : "border-deep/15 bg-deep text-stone"
+        className={`flex items-center justify-center rounded-[0.85rem] ${
+          isLight ? "bg-stone/10 text-stone" : "bg-deep text-stone"
         } ${markClassName}`}
       >
-        <LogoMark className="h-[62%] w-[62%]" />
+        <LogoMark className="h-[68%] w-[68%]" />
       </span>
       {wordmark ? (
-        <span
-          className={`font-display text-[1.65rem] font-semibold leading-none tracking-[-0.02em] ${
-            isLight ? "text-stone" : "text-deep"
-          }`}
-        >
-          Vara<span className="text-brass">Khata</span>
+        <span className="flex flex-col justify-center">
+          <span
+            className={`font-display text-[1.7rem] font-semibold leading-none tracking-[-0.02em] ${
+              isLight ? "text-stone" : "text-deep"
+            }`}
+          >
+            Vara<span className="text-brass">Khata</span>
+          </span>
+          <span
+            className={`mt-1 text-[0.58rem] font-semibold uppercase tracking-[0.32em] ${
+              isLight ? "text-stone/60" : "text-deep/50"
+            }`}
+          >
+            Rent, kept properly
+          </span>
         </span>
       ) : null}
     </span>
