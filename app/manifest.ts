@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Rent management for brokers and landlords — buildings, rooms, seats and monthly collections.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#F8F7F4",
-    theme_color: "#0E2A28",
+    background_color: "#F4F7F5",
+    theme_color: "#0C2B26",
     lang: "en",
     icons: [
       {

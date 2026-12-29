@@ -8,12 +8,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        deep: "#0E2A28",
-        brass: "#C6A15B",
-        stone: "#F8F7F4",
+        deep: "#0C2B26",
+        brass: "#0B7558",
+        stone: "#F4F7F5",
         ink: "#101828",
-        mist: "#E9EFEA",
-        line: "#E7E2D6",
+        mist: "#E3F2EA",
+        mint: "#5EE2B0",
+        jade: "#0B7558",
+        pine: "#0C2B26",
+        line: "#DCE8E2",
         muted: "#667085",
       },
       fontFamily: {

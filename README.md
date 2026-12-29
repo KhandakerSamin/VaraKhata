@@ -29,8 +29,8 @@ room-to-room collection rounds with a dashboard, reminders and receipts.
 
 ## Design system
 
-- Deep Green `#0E2A28` · Brass `#C6A15B` · Stone `#F8F7F4` ·
-  Ink `#101828` · Mist `#E9EFEA`
+- Pine `#0C2B26` · Jade `#0B7558` · Mint `#5EE2B0` · Mist `#F4F7F5` ·
+  Ink `#101828`
 - Fraunces for headings, Inter for interface, Hind Siliguri for Bangla
 - Logo: V + roofline mark, brass on deep green
 - Elegant, minimal, professional. No gradients.

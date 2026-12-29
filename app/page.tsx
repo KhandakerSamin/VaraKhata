@@ -238,7 +238,7 @@ export default function Home() {
             </div>
             <Link
               href="/dashboard"
-              className="inline-flex justify-center rounded-full bg-brass px-8 py-4 text-sm font-bold text-deep transition hover:bg-[#d3b073]"
+              className="inline-flex justify-center rounded-full bg-jade px-8 py-4 text-sm font-bold text-white transition hover:bg-pine"
             >
               Start free pilot
             </Link>

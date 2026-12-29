@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --deep: #0e2a28;
-  --brass: #c6a15b;
-  --stone: #f8f7f4;
+  --deep: #0c2b26;
+  --brass: #0b7558;
+  --stone: #f4f7f5;
   --ink: #101828;
-  --mist: #e9efea;
-  --line: #e7e2d6;
+  --mist: #e3f2ea;
+  --line: #dce8e2;
 }
 
 html {
@@ -22,5 +22,5 @@ body {
 }
 
 ::selection {
-  background: rgba(198, 161, 91, 0.35);
+  background: rgba(94, 226, 176, 0.4);
 }
