@@ -184,7 +184,7 @@ export default function ReportsPage() {
   }, [state, monthBills, t]);
 
   const exportTenants = () =>
-    downloadCsv("varakhata-tenants.csv", [
+    downloadCsv("varakhata-residents.csv", [
       ["Name", "Phone", "Father", "Father phone", "Location", "Seat rent", "Advance held", "Status", "Move-in"],
       ...state.tenants.map((tenant) => {
         const seat = state.seats.find((s) => s.id === tenant.seatId);
@@ -198,7 +198,7 @@ export default function ReportsPage() {
 
   const exportBills = () =>
     downloadCsv(`varakhata-bills-${month}.csv`, [
-      ["Month", "Tenant", "Phone", "Location", "Rent", "Utility", "Late fee", "Total", "Paid", "Due"],
+      ["Month", "Resident", "Phone", "Location", "Rent", "Utility", "Late fee", "Total", "Paid", "Due"],
       ...monthBills.map((bill) => {
         const tenant = state.tenants.find((x) => x.id === bill.tenantId);
         const paid = billPaid(state, bill.id);
@@ -213,7 +213,7 @@ export default function ReportsPage() {
 
   const exportPayments = () =>
     downloadCsv(`varakhata-payments-${month}.csv`, [
-      ["Date", "Month", "Tenant", "Location", "Amount", "Method", "TrxID", "Status"],
+      ["Date", "Month", "Resident", "Location", "Amount", "Method", "TrxID", "Status"],
       ...state.payments
         .filter((p) => monthBills.some((b) => b.id === p.billId))
         .sort((a, b) => a.date.localeCompare(b.date))

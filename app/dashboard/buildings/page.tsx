@@ -11,6 +11,7 @@ import {
   inputCls,
 } from "@/components/ui";
 import {
+  normalizeJoinCode,
   taka,
   useStore,
   type Building,
@@ -211,8 +212,11 @@ function SettingsModal({
   building: Building;
   onClose: () => void;
 }) {
-  const { t } = useLang();
-  const { updateBuilding } = useStore();
+  const { t, lang } = useLang();
+  const bn = lang === "bn";
+  const { state, updateBuilding } = useStore();
+  const [joinCode, setJoinCode] = useState(building.joinCode ?? "");
+  const [codeError, setCodeError] = useState("");
   const [deadlineDay, setDeadlineDay] = useState(building.deadlineDay);
   const [lateFee, setLateFee] = useState(building.lateFee);
   const [advance, setAdvance] = useState(building.advanceMonths);
@@ -225,6 +229,13 @@ function SettingsModal({
   return (
     <Modal title={`${building.name} settings`} onClose={onClose}>
       <div className="space-y-4">
+        <Field label={bn ? "বাসিন্দাদের বিল্ডিং কোড" : "Resident building code"}>
+          <input className={`${inputCls} font-bold uppercase tracking-[0.2em]`} value={joinCode} onChange={(e) => { setJoinCode(e.target.value.toUpperCase()); setCodeError(""); }} placeholder="FAISAL01" />
+        </Field>
+        <p className="-mt-2 text-xs leading-relaxed text-muted">
+          {bn ? "বাসিন্দারা varakhata.vercel.app-এ গিয়ে এই কোড লিখলেই এই বিল্ডিংয়ে ঢুকতে পারবেন। লগইন লাগবে না।" : "Residents type this code at varakhata.vercel.app to enter this building. No login needed."}
+        </p>
+        {codeError && <p role="alert" className="rounded-xl bg-[#FBE9E7] px-3.5 py-2.5 text-sm font-medium text-[#93302A]">{codeError}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("deadlineDay")}>
             <input className={inputCls} type="number" min={1} max={28} value={deadlineDay} onChange={(e) => setDeadlineDay(Number(e.target.value))} />
@@ -283,7 +294,13 @@ function SettingsModal({
           type="button"
           className={`${btnPrimary} flex-1`}
           onClick={() => {
+            const clean = normalizeJoinCode(joinCode);
+            if (!clean) { setCodeError(bn ? "কোড খালি রাখা যাবে না" : "Building code cannot be empty"); return; }
+            if (state.buildings.some((b) => b.id !== building.id && normalizeJoinCode(b.joinCode ?? "") === clean)) {
+              setCodeError(bn ? "এই কোড অন্য বিল্ডিংয়ে ব্যবহার হচ্ছে" : "This code is already used by another building"); return;
+            }
             updateBuilding(building.id, {
+              joinCode: clean,
               deadlineDay,
               lateFee,
               advanceMonths: advance,
@@ -305,7 +322,9 @@ function SettingsModal({
 }
 
 export default function BuildingsPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const bn = lang === "bn";
+  const [copied, setCopied] = useState("");
   const { state, updateSeatRent } = useStore();
   const [addBuilding, setAddBuilding] = useState(false);
   const [roomsFor, setRoomsFor] = useState<Building | null>(null);
@@ -367,6 +386,35 @@ export default function BuildingsPage() {
               <button type="button" className={btnPrimary} onClick={() => setRoomsFor(building)}>
                 + {t("addRooms")}
               </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 border-b border-line bg-mist/60 px-6 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-jade">
+                  {bn ? "বাসিন্দাদের বিল্ডিং কোড" : "Resident building code"}
+                </p>
+                <p className="mt-0.5 font-display text-2xl font-bold tracking-[0.18em] text-pine">{building.joinCode ?? "—"}</p>
+                <p className="mt-0.5 text-sm text-muted">
+                  {bn
+                    ? `বাসিন্দাদের বলুন: varakhata.vercel.app-এ গিয়ে ${building.joinCode ?? ""} কোডটা লিখলেই হবে।`
+                    : `Tell residents: go to varakhata.vercel.app and enter code ${building.joinCode ?? ""}.`}
+                </p>
+              </div>
+              <button
+                type="button" className={btnGhost}
+                onClick={async () => {
+                  try { await navigator.clipboard.writeText(building.joinCode ?? ""); setCopied(building.id); } catch { /* clipboard unavailable */ }
+                }}
+              >
+                {copied === building.id ? "✓ " + (bn ? "কপি হয়েছে" : "Copied") : bn ? "কোড কপি করুন" : "Copy code"}
+              </button>
+              <a
+                className="rounded-full bg-[#128C4B] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-95"
+                target="_blank" rel="noreferrer"
+                href={`https://wa.me/?text=${encodeURIComponent(bn ? `আসসালামু আলাইকুম। varakhata.vercel.app ওয়েবসাইটে গিয়ে ${building.joinCode ?? ""} কোডটা লিখুন, তাহলেই ${building.name}-এর তথ্য পাবেন। নিজের রুম-সিট বেছে তথ্য দিন, অথবা মোবাইল নম্বর দিয়ে বিল দেখুন। লগইন লাগবে না।` : `Assalamu alaikum. Go to varakhata.vercel.app and enter code ${building.joinCode ?? ""} to open ${building.name}. Choose your room/seat or check your bill with your mobile number. No login needed.`)}`}
+              >
+                WhatsApp
+              </a>
             </div>
 
             {floors.length === 0 ? (

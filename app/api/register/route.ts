@@ -5,7 +5,7 @@ import { db, dbEnabled } from "@/lib/db";
 /**
  * POST /api/register
  * Body: { name, identifier (phone or email), password, role: "BROKER"|"TENANT", area? }
- * Creates the User; brokers also get a Broker profile + TRIAL subscription
+ * Creates the User; managers also get a Manager profile + TRIAL subscription
  * (BDT 5/seat, 2-month pilot). Demo mode returns { demo: true }.
  */
 export async function POST(req: Request) {

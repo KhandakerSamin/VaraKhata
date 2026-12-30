@@ -410,7 +410,7 @@ export default function CollectionsPage() {
                       className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-stone px-4 py-3"
                     >
                       <p className="flex-1 text-muted">
-                        Tenant submitted {taka(p.amount)} via{" "}
+                        Resident submitted {taka(p.amount)} via{" "}
                         {p.method === "bkash" ? "bKash" : p.method}
                         {p.trxId ? ` · TrxID ${p.trxId}` : ""} · {p.date}
                       </p>

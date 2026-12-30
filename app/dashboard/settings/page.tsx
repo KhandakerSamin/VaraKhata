@@ -13,7 +13,7 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-6">
+    <section className="vk-card p-6">
       <h2 className="font-display text-2xl font-semibold text-pine">{title}</h2>
       <div className="mt-5">{children}</div>
     </section>
@@ -22,7 +22,8 @@ function Card({
 
 export default function SettingsPage() {
   const { state, updateProfile, importState, resetSample } = useStore();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const bn = lang === "bn";
   const p = state.profile;
   const [name, setName] = useState(p.name);
   const [phone, setPhone] = useState(p.phone);
@@ -84,6 +85,11 @@ export default function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("yourFullName")}>
               <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
+              <span className="mt-1.5 block text-xs leading-relaxed text-muted">
+                {bn
+                  ? "এই নাম থেকেই নতুন বিল্ডিংয়ের কোড তৈরি হয় — যেমন ফয়সাল হলে FAISAL01, FAISAL02।"
+                  : "New building codes are made from this name — Faisal gets FAISAL01, FAISAL02."}
+              </span>
             </Field>
             <Field label={t("phoneWhatsapp")}>
               <input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="017..." />

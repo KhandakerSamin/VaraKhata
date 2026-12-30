@@ -7,7 +7,7 @@ import {
   type State,
 } from "./store";
 
-/** One card on the public To-Let feed, from a broker seat or a posted listing. */
+/** One card on the public To-Let feed, from a manager seat or a posted listing. */
 export interface FeedItem {
   id: string;
   source: "seat" | "listing";
@@ -36,7 +36,7 @@ function nextMonthLabel() {
   return monthLabel(monthKey(new Date(now.getFullYear(), now.getMonth() + 1, 1)));
 }
 
-/** Vacant + freeing broker seats, plus published public listings. */
+/** Vacant + freeing manager seats, plus published public listings. */
 export function feedItems(state: State): FeedItem[] {
   const items: FeedItem[] = [];
   const now = new Date();

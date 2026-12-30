@@ -2,31 +2,429 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   VaraKhata design foundation
+   Pine #0C2B26 · Jade #0B7558 · Mint #5EE2B0 · Mist #F4F7F5
+   Fraunces (display) / Inter (UI) / Hind Siliguri (Bangla)
+   Motion is quiet and physical: short ease-out curves, small distances,
+   press feedback on everything tappable. All of it dies under
+   prefers-reduced-motion (see bottom).
+--------------------------------------------------------------------------- */
+
 :root {
-  --deep: #0c2b26;
-  --brass: #0b7558;
-  --stone: #f4f7f5;
+  --pine: #0c2b26;
+  --pine-deep: #081f1b;
+  --jade: #0b7558;
+  --jade-dark: #095c45;
+  --mint: #5ee2b0;
+  --mist: #f4f7f5;
   --ink: #101828;
-  --mist: #e3f2ea;
+  --muted: #525e6d;
   --line: #dce8e2;
+  --line-soft: #e7efeb;
+  --surface: #ffffff;
+
+  /* Legacy aliases (older markup / inline styles may still reference them) */
+  --deep: var(--pine);
+  --brass: var(--jade);
+  --stone: var(--mist);
+
+  --shadow-card:
+    0 1px 2px rgba(12, 43, 38, 0.04),
+    0 8px 24px -12px rgba(12, 43, 38, 0.12);
+  --shadow-card-hover:
+    0 2px 4px rgba(12, 43, 38, 0.05),
+    0 16px 36px -14px rgba(12, 43, 38, 0.18);
+  --shadow-pop:
+    0 4px 12px -2px rgba(12, 43, 38, 0.1),
+    0 24px 48px -16px rgba(12, 43, 38, 0.28);
+  --ring: 0 0 0 3px rgba(94, 226, 176, 0.45);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.4, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 420ms;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--stone);
   color: var(--ink);
   text-rendering: optimizeLegibility;
+  /* Refined ground: mist base with two barely-there radial tints —
+     mint light falling from the top-left, a whisper of jade bottom-right.
+     Fixed so it reads as atmosphere, not a scrolling gradient. */
+  background-color: var(--mist);
+  background-image:
+    radial-gradient(1100px 560px at 8% -12%, rgba(94, 226, 176, 0.14), transparent 62%),
+    radial-gradient(900px 520px at 108% 112%, rgba(11, 117, 88, 0.07), transparent 60%),
+    radial-gradient(700px 420px at 88% -18%, rgba(227, 242, 234, 0.55), transparent 65%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 ::selection {
-  background: rgba(94, 226, 176, 0.4);
+  background: rgba(94, 226, 176, 0.45);
+  color: var(--pine);
 }
 
-/* Receipt printing: only the receipt card goes on paper. */
+/* --- Scrollbar: slim, pine-tinted, unobtrusive --------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(12, 43, 38, 0.28) transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(12, 43, 38, 0.22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 117, 88, 0.45);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* --- Focus: one consistent, visible ring --------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* --- Global micro-interactions ------------------------------------------- */
+/* Every button presses in a touch; disabled buttons stay still. */
+button {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+/* Numbers that count / tabular data should never jitter. */
+.tabular,
+.vk-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ---------------------------------------------------------------------------
+   Utility classes — opt-in premium defaults.
+   Compose with Tailwind utilities; these carry surface + interaction only.
+--------------------------------------------------------------------------- */
+@layer components {
+  /* Card: soft layered shadow, hairline border, gentle lift on hover
+     (only where hover exists, so touch never sticks). */
+  .vk-card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-card);
+    transition:
+      transform var(--dur) var(--ease-out),
+      box-shadow var(--dur) var(--ease-out),
+      border-color var(--dur) ease;
+  }
+  @media (hover: hover) {
+    .vk-card-hover:hover,
+    a.vk-card:hover,
+    button.vk-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: var(--line);
+    }
+  }
+
+  /* Button base + variants. Pill shape matches the existing UI language. */
+  .vk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .vk-btn-primary {
+    background: var(--pine);
+    color: #fff;
+    box-shadow: 0 8px 20px -10px rgba(12, 43, 38, 0.55);
+  }
+  .vk-btn-primary:hover:not(:disabled) {
+    background: var(--jade);
+  }
+  .vk-btn-jade {
+    background: var(--jade);
+    color: #fff;
+    box-shadow: 0 8px 20px -10px rgba(11, 117, 88, 0.6);
+  }
+  .vk-btn-jade:hover:not(:disabled) {
+    background: var(--jade-dark);
+  }
+  .vk-btn-ghost {
+    background: var(--surface);
+    color: var(--pine);
+    border: 1px solid var(--line);
+  }
+  .vk-btn-ghost:hover:not(:disabled) {
+    border-color: var(--jade);
+    color: var(--jade-dark);
+  }
+  .vk-btn:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+  }
+
+  /* Input: mist-tinted at rest, white + mint ring on focus. */
+  .vk-input {
+    width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid var(--line);
+    background: #fbfcfb;
+    padding: 0.625rem 0.9rem;
+    font-size: 0.875rem;
+    color: var(--ink);
+    outline: none;
+    transition:
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+  .vk-input::placeholder {
+    color: #93a39b;
+  }
+  .vk-input:hover:not(:disabled) {
+    border-color: #c4d8cf;
+  }
+  .vk-input:focus {
+    background: var(--surface);
+    border-color: var(--jade);
+    box-shadow: var(--ring);
+  }
+  .vk-input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Table / list row: quiet hover wash, hairline separators. */
+  .vk-row {
+    border-bottom: 1px solid var(--line-soft);
+    transition: background-color var(--dur-fast) ease;
+  }
+  .vk-row:last-child {
+    border-bottom: none;
+  }
+  @media (hover: hover) {
+    .vk-row:hover {
+      background: rgba(227, 242, 234, 0.45);
+    }
+  }
+  tr.vk-row > td,
+  tr.vk-row > th {
+    padding: 0.8rem 1rem;
+    vertical-align: middle;
+  }
+
+  /* Dark glass panel for use on the pine sidebar. */
+  .vk-panel-dark {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Keyframes + entrance helpers
+--------------------------------------------------------------------------- */
+@keyframes vk-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes vk-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Modal: rises and settles, slight overshoot via the spring curve. */
+@keyframes vk-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* Popover: grows out of its trigger corner (transform-origin set inline
+   by OriginPopover; defaults to top-right where account menus live). */
+@keyframes vk-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes vk-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Skeleton shimmer: a soft light sweep across a mist block. */
+@keyframes vk-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes vk-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vk-pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+}
+
+.vk-fade-up {
+  animation: vk-fade-up var(--dur-slow) var(--ease-out) both;
+}
+.vk-fade-in {
+  animation: vk-fade-in var(--dur) ease both;
+}
+.vk-modal-in {
+  animation: vk-modal-in 340ms var(--ease-spring) both;
+}
+.vk-pop-in {
+  animation: vk-pop-in 240ms var(--ease-spring) both;
+  transform-origin: top right;
+}
+.vk-backdrop-in {
+  animation: vk-backdrop-in var(--dur) ease both;
+}
+/* Stagger children: set style={{ "--vk-i": n }} or use nth-child defaults. */
+.vk-stagger > * {
+  animation: vk-fade-up var(--dur-slow) var(--ease-out) both;
+  animation-delay: calc(var(--vk-i, 0) * 55ms);
+}
+.vk-stagger > *:nth-child(1) { --vk-i: 0; }
+.vk-stagger > *:nth-child(2) { --vk-i: 1; }
+.vk-stagger > *:nth-child(3) { --vk-i: 2; }
+.vk-stagger > *:nth-child(4) { --vk-i: 3; }
+.vk-stagger > *:nth-child(5) { --vk-i: 4; }
+.vk-stagger > *:nth-child(6) { --vk-i: 5; }
+.vk-stagger > *:nth-child(7) { --vk-i: 6; }
+.vk-stagger > *:nth-child(8) { --vk-i: 7; }
+
+.vk-skeleton {
+  border-radius: 0.75rem;
+  background-color: #e6efea;
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.75) 50%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  background-size: 200% 100%;
+  animation: vk-shimmer 1.6s ease-in-out infinite;
+}
+.vk-skeleton-dark {
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+/* Skip link (kept) */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--pine);
+  color: #fff;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0 0 0.75rem 0;
+  font-weight: 600;
+}
+.skip-link:focus-visible {
+  left: 0;
+}
+
+/* Receipt printing: only the receipt card goes on paper. (kept) */
 @media print {
+  body {
+    background: #fff;
+  }
   body * {
     visibility: hidden;
   }
@@ -39,28 +437,29 @@ body {
     inset: 0 auto auto 0;
     width: 100%;
     border: none;
+    box-shadow: none;
   }
 }
 
-/* Accessibility: visible keyboard focus everywhere. */
-:focus-visible {
-  outline: 2px solid #0b7558;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-.skip-link {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  z-index: 100;
-  background: #0c2b26;
-  color: #fff;
-  padding: 0.65rem 1.1rem;
-  border-radius: 0 0 0.75rem 0;
-  font-weight: 600;
-}
-.skip-link:focus-visible { left: 0; }
+/* Reduced motion: kill animation/transition, keep instant state changes. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:active:not(:disabled) {
+    transform: none;
+  }
+  .vk-card-hover:hover,
+  a.vk-card:hover,
+  button.vk-card:hover {
+    transform: none;
+  }
 }

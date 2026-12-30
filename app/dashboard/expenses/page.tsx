@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Field, btnGhost, btnPrimary, inputCls } from "@/components/ui";
+import { HoldToConfirm } from "@/components/motion";
 import { useLang, type DictKey } from "@/lib/i18n";
 import {
   monthKey,
@@ -173,13 +174,9 @@ export default function ExpensesPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="font-display text-xl font-semibold text-pine">{taka(e.amount)}</span>
-                      <button
-                        type="button"
-                        className="rounded-full px-2 py-1 text-xs font-semibold text-muted transition hover:text-[#93302A]"
-                        onClick={() => deleteExpense(e.id)}
-                      >
+                      <HoldToConfirm onConfirm={() => deleteExpense(e.id)} className="rounded-full px-2 py-1 text-xs font-semibold text-muted" holdingLabel={t("remove") + "…"}>
                         {t("remove")}
-                      </button>
+                      </HoldToConfirm>
                     </div>
                   </li>
                 );

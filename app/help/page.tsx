@@ -8,8 +8,8 @@ const brokerSteps: [string, string][] = [
    "ভবন যোগ করুন — তলা, তারপর নম্বরের রেঞ্জ দিয়ে রুম (যেমন 101–110)। পুরো রুম বা সিট হিসেবে ভাড়া বেছে নিন; সিট ভাড়া নিজে নিজে ভাগ হবে, পরে বদলানোও যাবে।"],
   ["Set advance months, utility (included, fixed or meter), deadline day, late fee and your bKash number in building settings.",
    "ভবনের সেটিংসে অগ্রিম মাস, ইউটিলিটি (সহ, নির্দিষ্ট বা মিটার), শেষ তারিখ, বিলম্ব ফি ও আপনার bKash নম্বর বসান।"],
-  ["Invite tenants: generate an invite link for a vacant seat and send it on WhatsApp. The tenant fills their own profile; you approve.",
-   "ভাড়াটিয়া আমন্ত্রণ জানান: খালি সিটের জন্য লিংক তৈরি করে WhatsApp-এ পাঠান। ভাড়াটিয়া নিজে প্রোফাইল পূরণ করবেন; আপনি অনুমোদন করবেন।"],
+  ["Invite residents: generate an invite link for a vacant seat and send it on WhatsApp. The resident fills their own profile; you approve.",
+   "বাসিন্দা আমন্ত্রণ জানান: খালি সিটের জন্য লিংক তৈরি করে WhatsApp-এ পাঠান। বাসিন্দা নিজে প্রোফাইল পূরণ করবেন; আপনি অনুমোদন করবেন।"],
   ["Generate the month's bills, then watch Collections. Approve TrxID payments in one tap; send WhatsApp reminders to everyone still due.",
    "মাসের বিল তৈরি করুন, তারপর Collections দেখুন। TrxID পেমেন্ট এক ট্যাপে অনুমোদন করুন; যাদের বাকি আছে তাদের WhatsApp-এ মনে করিয়ে দিন।"],
   ["Print the owner statement from Reports, record building expenses, and export CSV or a full backup from Settings whenever you like.",
@@ -17,12 +17,12 @@ const brokerSteps: [string, string][] = [
 ];
 
 const tenantSteps: [string, string][] = [
-  ["Open the invite link your broker sent and fill in your name, phone, and your father's name and phone. The broker approves and your seat is confirmed.",
-   "ব্রোকারের পাঠানো আমন্ত্রণ লিংক খুলে আপনার নাম, ফোন, পিতার নাম ও ফোন পূরণ করুন। ব্রোকার অনুমোদন করলেই আপনার সিট নিশ্চিত।"],
-  ["See your bill in the tenant portal: rent, utility, deadline and how much is due.",
-   "টেন্যান্ট পোর্টালে আপনার বিল দেখুন: ভাড়া, ইউটিলিটি, শেষ তারিখ ও কত বাকি।"],
-  ["Pay by bKash Send Money to the broker's number shown in the portal, then submit the amount and TrxID. Keep the receipt after approval.",
-   "পোর্টালে দেখানো ব্রোকারের নম্বরে bKash Send Money করে পরিমাণ ও TrxID জমা দিন। অনুমোদনের পর রসিদটি রেখে দিন।"],
+  ["Open the invite link your manager sent and fill in your name, phone, and your father's name and phone. The manager approves and your seat is confirmed.",
+   "ব্যবস্থাপকের পাঠানো আমন্ত্রণ লিংক খুলে আপনার নাম, ফোন, পিতার নাম ও ফোন পূরণ করুন। ব্যবস্থাপক অনুমোদন করলেই আপনার সিট নিশ্চিত।"],
+  ["See your bill in the resident portal: rent, utility, deadline and how much is due.",
+   "বাসিন্দা পোর্টালে আপনার বিল দেখুন: ভাড়া, ইউটিলিটি, শেষ তারিখ ও কত বাকি।"],
+  ["Pay by bKash Send Money to the manager's number shown in the portal, then submit the amount and TrxID. Keep the receipt after approval.",
+   "পোর্টালে দেখানো ব্যবস্থাপকের নম্বরে bKash Send Money করে পরিমাণ ও TrxID জমা দিন। অনুমোদনের পর রসিদটি রেখে দিন।"],
   ["Raise a problem (water, electricity, cleaning) from the portal instead of calling. Give leave notice at the start of your final month so advance adjusts properly.",
    "ফোন না করে পোর্টাল থেকেই সমস্যা (পানি, বিদ্যুৎ, পরিষ্কার) জানান। শেষ মাসের শুরুতে ছাড়ার নোটিশ দিন, যাতে অগ্রিম ঠিকমতো সমন্বয় হয়।"],
 ];

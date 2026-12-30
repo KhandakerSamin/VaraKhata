@@ -104,7 +104,7 @@ function AddTenantModal({ onClose }: { onClose: () => void }) {
             onClose();
           }}
         >
-          Add tenant
+          Add resident
         </button>
         <button type="button" className={btnGhost} onClick={onClose}>{t("cancel")}</button>
       </div>
@@ -163,7 +163,7 @@ export default function TenantsPage() {
       </div>
 
 
-      {/* Pending tenant approvals from invite links */}
+      {/* Pending resident approvals from invite links */}
       {pendingInvites.length > 0 && (
         <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
           <div className="border-b border-line px-6 py-5">
@@ -289,7 +289,7 @@ export default function TenantsPage() {
       <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
         {tenants.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-muted">
-            No tenants match your search.
+            No residents match your search.
           </p>
         ) : (
           <div className="divide-y divide-line">

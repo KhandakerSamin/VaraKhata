@@ -64,7 +64,8 @@ export async function createBuilding(userId: string, input: CreateBuildingInput)
   const broker = await db.broker.findUnique({ where: { userId }, select: { id: true } });
   if (!broker) throw new Error("Broker profile not found for this user.");
 
-  return db.$transaction(async (tx) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return db.$transaction(async (tx: any) => {
     const building = await tx.building.create({
       data: {
         brokerId: broker.id,

@@ -6,6 +6,7 @@ import { feedItems, matchesWaitlist } from "@/lib/feed";
 import { useLang, type DictKey } from "@/lib/i18n";
 import { taka, useStore, type LeadStage } from "@/lib/store";
 import { waNumber } from "@/lib/whatsapp";
+import { HoldToConfirm } from "@/components/motion";
 
 const STAGES: { key: LeadStage; label: DictKey; pill: string }[] = [
   { key: "interested", label: "stageInterested", pill: "bg-[#E4EBFB] text-[#2B4A8C]" },
@@ -145,13 +146,9 @@ export default function LeadsPage() {
                             {t("moveTo")} {t(s.label)}
                           </button>
                         ))}
-                        <button
-                          type="button"
-                          className="rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:text-[#93302A]"
-                          onClick={() => deleteLead(lead.id)}
-                        >
+                        <HoldToConfirm onConfirm={() => deleteLead(lead.id)} className="rounded-full px-3 py-2 text-xs font-semibold text-muted" holdingLabel={t("remove") + "…"}>
                           {t("remove")}
-                        </button>
+                        </HoldToConfirm>
                       </div>
                     </article>
                   ))}

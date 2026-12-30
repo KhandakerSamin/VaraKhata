@@ -5,7 +5,7 @@ import { Field, btnPrimary, inputCls } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 
-/** Broker broadcast composer + recent announcements (dashboard overview). */
+/** Manager broadcast composer + recent announcements (dashboard overview). */
 export function AnnouncementComposer() {
   const { state, addAnnouncement, deleteAnnouncement } = useStore();
   const { t } = useLang();
@@ -113,7 +113,7 @@ export function AnnouncementComposer() {
   );
 }
 
-/** Announcements visible to one tenant (all-buildings + their building). */
+/** Announcements visible to one resident (all-buildings + their building). */
 export function TenantAnnouncements({ buildingId }: { buildingId?: string }) {
   const { state } = useStore();
   const { t } = useLang();

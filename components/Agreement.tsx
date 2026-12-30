@@ -5,7 +5,7 @@ import { Modal, btnGhost, btnPrimary } from "@/components/ui";
 import { seatLocation, taka, useStore, type Tenant } from "@/lib/store";
 import { useLang } from "@/lib/i18n";
 
-/** Printable bilingual rent agreement for one tenant. */
+/** Printable bilingual rent agreement for one resident. */
 export default function AgreementModal({
   tenant,
   onClose,
@@ -21,9 +21,9 @@ export default function AgreementModal({
   const today = new Date().toISOString().slice(0, 10);
 
   const rows: [string, string][] = [
-    ["Tenant / ভাড়াটিয়া", tenant.name],
+    ["Resident / বাসিন্দা", tenant.name],
     ["Father's name / পিতার নাম", tenant.fatherName],
-    ["Tenant phone / ভাড়াটিয়ার ফোন", tenant.phone],
+    ["Resident phone / বাসিন্দার ফোন", tenant.phone],
     ["Father's phone / পিতার ফোন", tenant.fatherPhone],
     ...(tenant.nid ? [["NID / জাতীয় পরিচয়পত্র", tenant.nid] as [string, string]] : []),
     ["Building / ভবন", building ? `${building.name}, ${building.area}` : "—"],
@@ -50,9 +50,9 @@ export default function AgreementModal({
   const rules = [
     "Rent must be paid by the deadline each month. / প্রতি মাসে নির্ধারিত তারিখের মধ্যে ভাড়া পরিশোধ করতে হবে।",
     "Give notice at the start of the final month before leaving; the final month adjusts from the advance. / ছাড়ার আগের শেষ মাসের শুরুতে জানাতে হবে; শেষ মাসের ভাড়া অগ্রিম থেকে সমন্বয় হবে।",
-    "Keep the room, bathroom and common areas clean; report damage or problems to the broker promptly. / রুম, বাথরুম ও সাধারণ জায়গা পরিষ্কার রাখতে হবে; কোনো ক্ষতি বা সমস্যা হলে দ্রুত ব্রোকারকে জানাতে হবে।",
-    "No subletting or handing the seat to another person without the broker's permission. / ব্রোকারের অনুমতি ছাড়া সিট অন্য কাউকে দেওয়া যাবে না।",
-    "Guests and noise must respect other tenants, especially at night. / অতিথি ও শব্দের ক্ষেত্রে অন্য ভাড়াটিয়াদের প্রতি সম্মান রাখতে হবে, বিশেষ করে রাতে।",
+    "Keep the room, bathroom and common areas clean; report damage or problems to the manager promptly. / রুম, বাথরুম ও সাধারণ জায়গা পরিষ্কার রাখতে হবে; কোনো ক্ষতি বা সমস্যা হলে দ্রুত ব্যবস্থাপককে জানাতে হবে।",
+    "No subletting or handing the seat to another person without the manager's permission. / ব্যবস্থাপকের অনুমতি ছাড়া সিট অন্য কাউকে দেওয়া যাবে না।",
+    "Guests and noise must respect other residents, especially at night. / অতিথি ও শব্দের ক্ষেত্রে অন্য বাসিন্দাদের প্রতি সম্মান রাখতে হবে, বিশেষ করে রাতে।",
   ];
 
   return (
@@ -89,10 +89,10 @@ export default function AgreementModal({
 
         <div className="mt-10 grid grid-cols-3 gap-4 text-center text-xs text-muted">
           <div>
-            <div className="border-t border-ink/40 pt-2">Tenant signature<br />ভাড়াটিয়ার স্বাক্ষর</div>
+            <div className="border-t border-ink/40 pt-2">Resident signature<br />বাসিন্দার স্বাক্ষর</div>
           </div>
           <div>
-            <div className="border-t border-ink/40 pt-2">Broker signature<br />ব্রোকারের স্বাক্ষর</div>
+            <div className="border-t border-ink/40 pt-2">Manager signature<br />ব্যবস্থাপকের স্বাক্ষর</div>
           </div>
           <div>
             <div className="border-t border-ink/40 pt-2">Date<br />তারিখ</div>

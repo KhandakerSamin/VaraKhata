@@ -58,6 +58,8 @@ export interface Building {
   gender?: "male" | "female" | "any";
   /** Note from the last rent increase, e.g. "Rent increased from Feb 2027". */
   rentIncreaseNote?: string;
+  /** Resident join code, e.g. FAISAL01 — manager name + building serial. */
+  joinCode?: string;
 }
 
 export interface Floor {
@@ -140,6 +142,8 @@ export interface Invite {
   id: string;
   code: string;
   seatId: string;
+  /** Building join code used, when the resident came via code entry. */
+  viaBuildingCode?: string;
   status: InviteStatus;
   createdAt: string;
   submission?: InviteSubmission;
@@ -303,6 +307,35 @@ export const uid = () =>
 
 export const taka = takaCalc;
 
+/** Normalise a building join code: uppercase, no spaces/dashes. */
+export const normalizeJoinCode = (code: string) =>
+  code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+/** FAISAL01-style code from manager name + serial, unique among buildings. */
+export function makeJoinCode(managerName: string, buildings: Building[]): string {
+  const base =
+    managerName.replace(/^(md\.?|mohammad|muhammad)\s+/i, "").split(/\s+/)[0]
+      ?.replace(/[^A-Za-z]/g, "").toUpperCase() || "HOME";
+  const taken = new Set(buildings.map((b) => normalizeJoinCode(b.joinCode ?? "")));
+  for (let n = 1; n < 1000; n++) {
+    const code = `${base}${String(n).padStart(2, "0")}`;
+    if (!taken.has(code)) return code;
+  }
+  return `${base}${Date.now() % 10000}`;
+}
+
+/** Give every building a join code (migration for older saved data). */
+export function ensureJoinCodes(state: State): State {
+  if (state.buildings.every((b) => b.joinCode)) return state;
+  const buildings = [...state.buildings];
+  for (let i = 0; i < buildings.length; i++) {
+    if (!buildings[i].joinCode) {
+      buildings[i] = { ...buildings[i], joinCode: makeJoinCode(state.profile.name, buildings) };
+    }
+  }
+  return { ...state, buildings };
+}
+
 export const monthKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
@@ -381,6 +414,7 @@ function seedState(): State {
     lateFee: 100,
     bkashNumber: "01712-345678",
     gender: "male",
+    joinCode: "FAISAL01",
   };
   const floors: Floor[] = [];
   const rooms: Room[] = [];
@@ -489,7 +523,7 @@ function seedState(): State {
 
   return {
     profile: {
-      name: "Your name",
+      name: "Faisal Rahman",
       phone: "01712-345678",
       bkashNumber: "01712-345678",
       bankDetails: "",
@@ -591,6 +625,7 @@ interface Store {
   recordPayment: (p: Omit<Payment, "id" | "date">) => Payment;
   createInvite: (seatId: string) => Invite;
   submitInvite: (code: string, submission: InviteSubmission) => boolean;
+  submitBuildingJoin: (input: { buildingCode: string; seatId: string; submission: InviteSubmission }) => "ok" | "bad-code" | "seat-taken" | "duplicate-phone";
   approveInvite: (inviteId: string) => void;
   rejectInvite: (inviteId: string) => void;
   setBrokerStatus: (brokerId: string, status: BrokerStatus) => void;
@@ -641,7 +676,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as State;
         const seed = seedState();
-        setState({
+        setState(ensureJoinCodes({
           ...seed,
           ...parsed,
           invites: parsed.invites ?? [],
@@ -658,7 +693,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           hiddenFeedIds: parsed.hiddenFeedIds ?? [],
           onboardingDismissed: parsed.onboardingDismissed ?? false,
           profile: { ...seed.profile, ...(parsed.profile ?? {}) },
-        });
+        }));
       }
     } catch {
       /* corrupted storage falls back to seed */
@@ -672,7 +707,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addBuilding = useCallback((b: Omit<Building, "id">) => {
     const id = uid();
-    setState((s) => ({ ...s, buildings: [...s.buildings, { ...b, id }] }));
+    setState((s) => ({
+      ...s,
+      buildings: [
+        ...s.buildings,
+        { ...b, id, joinCode: b.joinCode ? normalizeJoinCode(b.joinCode) : makeJoinCode(s.profile.name, s.buildings) },
+      ],
+    }));
     return id;
   }, []);
 
@@ -831,6 +872,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
     return ok;
   }, []);
+
+  const submitBuildingJoin: Store["submitBuildingJoin"] = useCallback(({ buildingCode, seatId, submission }) => {
+    const code = normalizeJoinCode(buildingCode);
+    const building = state.buildings.find((b) => normalizeJoinCode(b.joinCode ?? "") === code);
+    if (!building) return "bad-code";
+    const seat = state.seats.find((x) => x.id === seatId);
+    const room = seat && state.rooms.find((r) => r.id === seat.roomId);
+    if (!seat || !room || room.buildingId !== building.id || seat.tenantId) return "seat-taken";
+    const phone = submission.phone.replace(/\D/g, "");
+    const dup = state.tenants.some((t) => t.status !== "left" && t.phone.replace(/\D/g, "") === phone)
+      || state.invites.some((i) => i.status === "submitted" && i.submission?.phone.replace(/\D/g, "") === phone);
+    if (dup) return "duplicate-phone";
+    const invite: Invite = {
+      id: uid(), code: uid(), seatId, status: "submitted",
+      createdAt: new Date().toISOString().slice(0, 10), submission,
+      viaBuildingCode: code,
+    };
+    setState((s) => {
+      const liveSeat = s.seats.find((x) => x.id === seatId);
+      if (!liveSeat || liveSeat.tenantId) return s; // seat taken while filling
+      return { ...s, invites: [invite, ...s.invites] };
+    });
+    return "ok";
+  }, [state]);
 
   const approveInvite = useCallback((inviteId: string) => {
     setState((s) => {
@@ -1046,7 +1111,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!next || typeof next !== "object") return false;
     if (!arrays.every((k) => Array.isArray((next as State)[k]))) return false;
     const seed = seedState();
-    setState({ ...seed, ...next, profile: { ...seed.profile, ...(next.profile ?? {}) } });
+    setState(ensureJoinCodes({ ...seed, ...next, profile: { ...seed.profile, ...(next.profile ?? {}) } }));
     return true;
   }, []);
 
@@ -1201,6 +1266,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       applyRentIncrease,
       createInvite,
       submitInvite,
+      submitBuildingJoin,
       approveInvite,
       rejectInvite,
       setBrokerStatus,
@@ -1215,7 +1281,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateProfile, importState, applyMeterReadings, addRoommate,
       reportListing, resolveReport, setListingVerified, createHold,
       setHoldStatus, dismissOnboarding, applyRentIncrease,
-      createInvite, submitInvite,
+      createInvite, submitInvite, submitBuildingJoin,
       approveInvite, rejectInvite, setBrokerStatus,
     ],
   );

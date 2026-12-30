@@ -132,7 +132,7 @@ export function RemindButton({ bill }: { bill: Bill }) {
   );
 }
 
-/** Bulk remind: a list where each tenant is one tap into WhatsApp. */
+/** Bulk remind: a list where each resident is one tap into WhatsApp. */
 export function BulkRemindModal({
   bills,
   onClose,

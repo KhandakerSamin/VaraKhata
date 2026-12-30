@@ -11,6 +11,7 @@ import {
   btnPrimary,
 } from "@/components/ui";
 import dynamic from "next/dynamic";
+import { AnimatedNumber } from "@/components/motion";
 
 const AnnouncementComposer = dynamic(
   () => import("@/components/Announcements").then((m) => m.AnnouncementComposer),
@@ -85,22 +86,26 @@ export default function OverviewPage() {
   const stats = [
     {
       label: t("collectedMonth"),
-      value: taka(collected),
+      amount: collected,
+      money: true,
       note: `${taka(expected)} ${t("ofExpected")}`,
     },
     {
       label: t("stillDue"),
-      value: String(dueBills.length),
+      amount: dueBills.length,
+      money: false,
       note: `${taka(expected - collected)} ${t("outstanding")}`,
     },
     {
       label: t("overdue"),
-      value: String(overdue.length),
+      amount: overdue.length,
+      money: false,
       note: t("pastDeadline"),
     },
     {
       label: t("vacantSeats"),
-      value: String(vacant.length),
+      amount: vacant.length,
+      money: false,
       note: `${state.seats.length} ${t("totalSeats")}`,
     },
   ];
@@ -161,7 +166,7 @@ export default function OverviewPage() {
               aria-label={t("onboardingTitle")}
             >
               <div
-                className="h-full rounded-full bg-jade transition-all"
+                className="h-full rounded-full bg-jade transition-all duration-1000 ease-out"
                 style={{
                   width: `${(onboardingDone / onboardingSteps.length) * 100}%`,
                 }}
@@ -212,11 +217,11 @@ export default function OverviewPage() {
         {stats.map((stat) => (
           <article
             key={stat.label}
-            className="rounded-2xl border border-line bg-white p-5"
+            className="vk-card vk-fade-up p-5"
           >
             <p className="text-sm text-muted">{stat.label}</p>
             <p className="mt-2 text-3xl font-bold tracking-tight text-pine">
-              {stat.value}
+              <AnimatedNumber value={stat.amount} format={stat.money ? (n) => taka(Math.round(n)) : undefined} />
             </p>
             <p className="mt-1.5 text-sm text-muted">{stat.note}</p>
           </article>
@@ -233,7 +238,7 @@ export default function OverviewPage() {
         </div>
         <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone">
           <div
-            className="h-full rounded-full bg-jade transition-all"
+            className="h-full rounded-full bg-jade transition-all duration-1000 ease-out"
             style={{ width: `${pct}%` }}
           />
         </div>

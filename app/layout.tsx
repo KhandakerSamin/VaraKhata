@@ -25,9 +25,9 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 const siteUrl = "https://varakhata.vercel.app";
-const siteTitle = "VaraKhata — Rent management for brokers and landlords";
+const siteTitle = "VaraKhata — Rent management for property managers and landlords";
 const siteDescription =
-  "Buildings, rooms, seats and monthly rent collection in one calm workspace, built for university-area brokers in Bangladesh. ভাড়া খাতা — English / বাংলা।";
+  "Buildings, rooms, seats and monthly rent collection in one calm workspace, built for university-area property managers in Bangladesh. ভাড়া খাতা — English / বাংলা।";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     "ভাড়া খাতা",
     "rent management",
     "rent collection",
-    "broker software",
+    "property manager software",
     "landlord software",
     "seat rent",
     "mess rent",
