@@ -33,6 +33,7 @@ const NAV: { href: string; label: DictKey; icon: string }[] = [
   { href: "/dashboard/leads", label: "leads", icon: "✦" },
   { href: "/dashboard/expenses", label: "expenses", icon: "▣" },
   { href: "/dashboard/reports", label: "reports", icon: "▤" },
+  { href: "/dashboard/pilot", label: "pilotKit", icon: "✈" },
   { href: "/dashboard/settings", label: "settings", icon: "⚙" },
 ];
 

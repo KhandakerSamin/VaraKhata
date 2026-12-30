@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useLang } from "@/lib/i18n";
 import RentIncreaseModal from "@/components/RentIncrease";
 import { useState } from "react";
@@ -408,6 +410,9 @@ export default function BuildingsPage() {
               >
                 {copied === building.id ? "✓ " + (bn ? "কপি হয়েছে" : "Copied") : bn ? "কোড কপি করুন" : "Copy code"}
               </button>
+              <Link href={`/dashboard/pilot?building=${building.id}`} className={btnGhost}>
+                {bn ? "পোস্টার / পাইলট কিট" : "Poster / Pilot Kit"}
+              </Link>
               <a
                 className="rounded-full bg-wa px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-95"
                 target="_blank" rel="noreferrer"

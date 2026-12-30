@@ -166,6 +166,7 @@ const dict = {
   save: ["Save", "সংরক্ষণ করুন"],
   done: ["Done", "সম্পন্ন"],
   settings: ["Settings", "সেটিংস"],
+  pilotKit: ["Pilot Kit", "পাইলট কিট"],
   addRooms: ["Add rooms", "রুম যোগ করুন"],
   yourBuildings: ["Your buildings", "আপনার ভবনসমূহ"],
   buildingsNote: ["Floors, rooms and seats — tap a seat rent to change it.", "তলা, রুম ও সিট — সিট ভাড়া বদলাতে ট্যাপ করুন।"],

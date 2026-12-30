@@ -549,7 +549,9 @@ a {
     visibility: hidden;
   }
   #receipt,
-  #receipt * {
+  #receipt *,
+  #poster,
+  #poster * {
     visibility: visible;
   }
   #receipt {
@@ -558,6 +560,21 @@ a {
     width: 100%;
     border: none;
     box-shadow: none;
+  }
+  /* Pilot poster: one A4 page, colours kept. */
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  #poster {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    max-width: none;
+    border: none;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
