@@ -72,14 +72,14 @@ export default function TenantPortalPage() {
   const due = bill ? Math.max(billTotal(bill) - billPaid(state, bill.id), 0) : 0;
 
   return (
-    <main id="main" className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-ground text-ink">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo markClassName="h-9 w-9" />
         <div className="flex items-center gap-3">
           <LangToggle />
           <Link
             href="/"
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+            className="vk-btn vk-btn-ghost vk-btn-sm"
           >
             {t("viewSite")}
           </Link>
@@ -87,16 +87,16 @@ export default function TenantPortalPage() {
       </header>
 
       <section className="mx-auto w-full max-w-3xl px-5 pb-16 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+        <p className="vk-eyebrow">
           {t("tenantPortal")}
         </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+        <h1 className="mt-3 vk-h-page">
           {t("tenantPortalTitle")}
         </h1>
         <p className="mt-2 max-w-xl text-muted">{t("tenantPortalNote")}</p>
 
         {!tenant ? (
-          <div className="mt-8 rounded-3xl border border-line bg-white p-6">
+          <div className="mt-8 vk-card p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <Field label={t("enterPhone")}>
@@ -115,11 +115,11 @@ export default function TenantPortalPage() {
               </button>
             </div>
             {notFound && (
-              <p className="mt-4 rounded-2xl bg-[#FBE9E7] px-4 py-3 text-sm text-[#93302A]">
+              <p className="mt-4 rounded-2xl bg-dangerwash px-4 py-3 text-sm text-dangerink">
                 {t("tenantNotFound")}
               </p>
             )}
-            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+            <p className="mt-6 vk-eyebrow text-muted">
               {t("orPickSample")}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ export default function TenantPortalPage() {
                       setTenantId(x.id);
                       setNotFound(false);
                     }}
-                    className="rounded-full border border-line bg-stone px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                    className="rounded-full border border-line bg-ground px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
                   >
                     {x.name} · {x.phone}
                   </button>
@@ -153,7 +153,7 @@ export default function TenantPortalPage() {
                     {seatLocation(state, tenant.seatId)} · {tenant.phone}
                   </p>
                   {tenant.status === "notice" && (
-                    <span className="mt-3 inline-block rounded-full bg-[#F7ECD2] px-3 py-1 text-xs font-semibold text-[#7A5A12]">
+                    <span className="mt-3 inline-block vk-pill vk-pill-warn">
                       {t("noticeGiven")}
                     </span>
                   )}
@@ -186,9 +186,9 @@ export default function TenantPortalPage() {
             </div>
 
             {/* Current bill + pay */}
-            <div className="rounded-3xl border border-line bg-white p-6">
+            <div className="vk-card p-6">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-2xl font-semibold text-pine">
+                <h3 className="vk-h-section">
                   {t("currentBill")} · {monthLabel(month)}
                 </h3>
                 {bill && <StatusPill status={billStatus(state, bill)} />}
@@ -236,8 +236,8 @@ export default function TenantPortalPage() {
                   </p>
 
                   {building?.bkashNumber && due > 0 && (
-                    <div className="mt-5 rounded-2xl bg-stone p-4">
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    <div className="mt-5 vk-panel p-4">
+                      <p className="vk-eyebrow text-muted">
                         {t("payToBkash")}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -246,7 +246,7 @@ export default function TenantPortalPage() {
                         </span>
                         <button
                           type="button"
-                          className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                          className="vk-btn vk-btn-ghost vk-btn-sm"
                           onClick={async () => {
                             await navigator.clipboard.writeText(building.bkashNumber!);
                             setCopied(true);
@@ -260,7 +260,7 @@ export default function TenantPortalPage() {
 
                   {due > 0 &&
                     (submitted ? (
-                      <p className="mt-5 rounded-2xl bg-mist px-4 py-3 text-sm font-semibold text-pine">
+                      <p className="mt-5 vk-panel-mist px-4 py-3 text-sm font-semibold text-pine">
                         {t("paymentSubmitted")}
                       </p>
                     ) : (
@@ -311,8 +311,8 @@ export default function TenantPortalPage() {
             <TenantAnnouncements buildingId={building?.id} />
 
             {/* History */}
-            <div className="overflow-hidden rounded-3xl border border-line bg-white">
-              <h3 className="border-b border-line px-6 py-5 font-display text-2xl font-semibold text-pine">
+            <div className="overflow-hidden vk-card">
+              <h3 className="border-b border-line px-6 py-5 vk-h-section">
                 {t("paymentHistory")}
               </h3>
               {history.length === 0 ? (
@@ -341,7 +341,7 @@ export default function TenantPortalPage() {
                           className={`rounded-full px-3 py-1 text-xs font-semibold ${
                             p.status === "approved"
                               ? "bg-mist text-pine"
-                              : "bg-[#E4EBFB] text-[#2B4A8C]"
+                              : "bg-infowash text-infoink"
                           }`}
                         >
                           {p.status === "approved" ? t("paid") : t("trxPending")}
@@ -355,8 +355,8 @@ export default function TenantPortalPage() {
 
             {/* Complaint + leave */}
             <div className="grid gap-5 sm:grid-cols-2">
-              <div className="rounded-3xl border border-line bg-white p-6">
-                <h3 className="font-display text-2xl font-semibold text-pine">
+              <div className="vk-card p-6">
+                <h3 className="vk-h-section">
                   {t("raiseComplaint")}
                 </h3>
                 <textarea
@@ -382,7 +382,7 @@ export default function TenantPortalPage() {
                 )}
                 {myComplaints.length > 0 && (
                   <div className="mt-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                    <p className="vk-eyebrow text-muted">
                       {t("yourComplaints")}
                     </p>
                     <ul className="mt-2 space-y-2 text-sm">
@@ -390,10 +390,10 @@ export default function TenantPortalPage() {
                         <li key={c.id} className="flex items-start justify-between gap-3">
                           <span className="text-ink">{c.text}</span>
                           <span
-                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                               c.status === "resolved"
                                 ? "bg-mist text-pine"
-                                : "bg-[#F7ECD2] text-[#7A5A12]"
+                                : "bg-warnwash text-warnink"
                             }`}
                           >
                             {c.status === "resolved" ? t("resolved") : t("openWord")}
@@ -405,8 +405,8 @@ export default function TenantPortalPage() {
                 )}
               </div>
 
-              <div className="rounded-3xl border border-line bg-white p-6">
-                <h3 className="font-display text-2xl font-semibold text-pine">
+              <div className="vk-card p-6">
+                <h3 className="vk-h-section">
                   {t("leaveNotice")}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -417,7 +417,7 @@ export default function TenantPortalPage() {
                   <span className="font-semibold text-pine">{taka(tenant.advancePaid)}</span>
                 </p>
                 {tenant.status === "notice" ? (
-                  <p className="mt-4 rounded-2xl bg-[#F7ECD2] px-4 py-3 text-sm font-semibold text-[#7A5A12]">
+                  <p className="mt-4 rounded-2xl bg-warnwash px-4 py-3 text-sm font-semibold text-warnink">
                     {t("noticeGiven")}
                   </p>
                 ) : (

@@ -88,10 +88,10 @@ function StatementModal({
   ];
   return (
     <Modal title={t("ownerStatement")} onClose={onClose}>
-      <div id="receipt" className="rounded-2xl border border-line bg-white p-6">
+      <div id="receipt" className="vk-card p-6">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <Logo markClassName="h-10 w-10" />
-          <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+          <span className="vk-pill vk-pill-ok">
             {building.name} · {building.area}
           </span>
         </div>
@@ -295,13 +295,13 @@ export default function ReportsPage() {
 
   const table = (rows: { label: string; totals: Totals }[]) => (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[520px] text-sm">
+      <table className="vk-table min-w-[520px]">
         <thead>
           <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-            <th className="px-6 py-3 font-semibold">{t("area")}</th>
-            <th className="px-4 py-3 text-right font-semibold">{t("expected")}</th>
-            <th className="px-4 py-3 text-right font-semibold">{t("collectedWord")}</th>
-            <th className="px-6 py-3 text-right font-semibold">{t("dueWord")}</th>
+            <th>{t("area")}</th>
+            <th className="num">{t("expected")}</th>
+            <th className="num">{t("collectedWord")}</th>
+            <th className="num">{t("dueWord")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -324,10 +324,10 @@ export default function ReportsPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {t("reports")}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-3 vk-h-page">
             {monthLabel(month)}
           </h1>
           <p className="mt-2 text-muted">{t("reportsNote")}</p>
@@ -354,11 +354,11 @@ export default function ReportsPage() {
 
       <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
         {stats.map(([label, value]) => (
-          <div key={label} className="rounded-3xl border border-line bg-white p-5">
+          <div key={label} className="vk-card p-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               {label}
             </p>
-            <p className="mt-2 font-display text-3xl font-semibold text-pine">{value}</p>
+            <p className="mt-2 vk-h-section text-3xl">{value}</p>
           </div>
         ))}
       </div>
@@ -371,14 +371,14 @@ export default function ReportsPage() {
       </div>
 
       {monthBills.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
+        <p className="mt-8 vk-empty">
           {t("noBillsMonth")}
         </p>
       ) : (
         <>
-          <section className="mt-8 overflow-hidden rounded-3xl border border-line bg-white">
+          <section className="mt-8 overflow-hidden vk-card">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
-              <h2 className="font-display text-2xl font-semibold text-pine">
+              <h2 className="vk-h-section">
                 {t("buildingWise")}
               </h2>
               <span className="text-sm text-muted">
@@ -396,7 +396,7 @@ export default function ReportsPage() {
                 <button
                   key={building.id}
                   type="button"
-                  className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                  className="vk-btn vk-btn-ghost vk-btn-sm"
                   onClick={() => setStatementFor(building)}
                 >
                   {t("ownerStatement")} · {building.name}
@@ -405,8 +405,8 @@ export default function ReportsPage() {
             </div>
           </section>
 
-          <section className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
-            <h2 className="border-b border-line px-6 py-5 font-display text-2xl font-semibold text-pine">
+          <section className="mt-6 overflow-hidden vk-card">
+            <h2 className="border-b border-line px-6 py-5 vk-h-section">
               {t("floorWise")}
             </h2>
             {table(floorRows)}
@@ -414,9 +414,9 @@ export default function ReportsPage() {
         </>
       )}
 
-      <section className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+      <section className="mt-6 overflow-hidden vk-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
-          <h2 className="font-display text-2xl font-semibold text-pine">
+          <h2 className="vk-h-section">
             {t("yearlySummary")}
           </h2>
           <div className="flex items-center gap-2">
@@ -454,20 +454,20 @@ export default function ReportsPage() {
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="vk-table min-w-[640px]">
             <thead>
               <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
-                <th className="px-6 py-3 font-semibold">{t("month")}</th>
-                <th className="px-4 py-3 text-right font-semibold">
+                <th>{t("month")}</th>
+                <th className="num">
                   {t("expectedWord")}
                 </th>
-                <th className="px-4 py-3 text-right font-semibold">
+                <th className="num">
                   {t("collected")}
                 </th>
-                <th className="px-4 py-3 text-right font-semibold">
+                <th className="num">
                   {t("expensesWord")}
                 </th>
-                <th className="px-6 py-3 text-right font-semibold">
+                <th className="num">
                   {t("netWord")}
                 </th>
               </tr>
@@ -516,8 +516,8 @@ export default function ReportsPage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-        <h2 className="font-display text-2xl font-semibold text-pine">{t("exportCsv")}</h2>
+      <section className="mt-6 vk-card p-6">
+        <h2 className="vk-h-section">{t("exportCsv")}</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" className={btnGhost} onClick={exportTenants}>
             ↓ {t("exportTenants")}

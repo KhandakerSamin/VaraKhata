@@ -176,7 +176,7 @@ export function DashboardSkeleton({ withShell = true }: { withShell?: boolean })
   if (!withShell) return content;
 
   return (
-    <main className="min-h-screen bg-stone lg:grid lg:grid-cols-[260px_1fr]" aria-busy="true">
+    <main className="min-h-screen bg-ground lg:grid lg:grid-cols-[260px_1fr]" aria-busy="true">
       <aside className="sticky top-0 hidden h-screen bg-pine px-6 py-7 lg:block">
         <div className="flex items-center gap-3">
           <Skeleton dark className="h-10 w-10 rounded-[0.85rem]" />
@@ -612,14 +612,14 @@ export function HoldToConfirm({
         onContextMenu={(e) => e.preventDefault()}
         className={`vk-btn relative touch-none select-none overflow-hidden border ${
           danger
-            ? "border-[#E5B4B0] bg-white text-[#93302A]"
+            ? "border-dangerborder bg-white text-dangerink"
             : "border-line bg-white text-pine"
         } ${className}`}
         style={{ WebkitUserSelect: "none" }}
       >
         <span
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 ${danger ? "bg-[#C0392B]" : "bg-jade"}`}
+          className={`absolute inset-y-0 left-0 ${danger ? "bg-danger" : "bg-jade"}`}
           style={{
             width: `${progress * 100}%`,
             transition: reduced || holding ? "none" : "width 180ms ease-out",
@@ -723,7 +723,7 @@ export function OriginPopover({
         <div
           id={panelId}
           role="menu"
-          className={`vk-pop-in absolute z-50 min-w-56 rounded-2xl border border-[#E7EFEB] bg-white p-2 shadow-[0_24px_48px_-16px_rgba(12,43,38,0.28)] ${ORIGIN_PANEL[origin]} ${panelClassName}`}
+          className={`vk-pop-in absolute z-50 min-w-56 rounded-2xl border border-line bg-white p-2 shadow-pop ${ORIGIN_PANEL[origin]} ${panelClassName}`}
           style={{
             transformOrigin: origin.replace("-", " "),
           }}

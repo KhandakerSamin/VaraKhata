@@ -6,9 +6,9 @@ import { LangToggle, useLang, type DictKey } from "@/lib/i18n";
 import { taka, useStore, type BrokerStatus } from "@/lib/store";
 
 const STATUS_PILL: Record<BrokerStatus, string> = {
-  trial: "bg-[#F7ECD2] text-[#7A5A12]",
+  trial: "bg-warnwash text-warnink",
   active: "bg-mist text-pine",
-  suspended: "bg-[#FBE9E7] text-[#93302A]",
+  suspended: "bg-dangerwash text-dangerink",
 };
 const STATUS_KEY: Record<BrokerStatus, DictKey> = {
   trial: "trial",
@@ -49,7 +49,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <main id="main" className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-ground text-ink">
       <header className="bg-pine text-white">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
           <Logo tone="light" markClassName="h-10 w-10" />
@@ -66,10 +66,10 @@ export default function AdminPage() {
       </header>
 
       <section className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+        <p className="vk-eyebrow">
           VaraKhata Platform
         </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+        <h1 className="mt-3 vk-h-page">
           {t("adminTitle")}
         </h1>
         <p className="mt-2 max-w-2xl leading-relaxed text-muted">
@@ -80,7 +80,7 @@ export default function AdminPage() {
           {stats.map((stat) => (
             <article
               key={stat.label}
-              className="rounded-2xl border border-line bg-white p-5"
+              className="vk-card p-5"
             >
               <p className="text-sm text-muted">{stat.label}</p>
               <p className="mt-2 text-3xl font-bold tracking-tight text-pine">
@@ -90,9 +90,9 @@ export default function AdminPage() {
           ))}
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="mt-6 overflow-hidden vk-card">
           <div className="border-b border-line px-6 py-5">
-            <h2 className="font-display text-2xl font-semibold text-pine">
+            <h2 className="vk-h-section">
               {t("brokers")}
             </h2>
           </div>
@@ -126,7 +126,7 @@ export default function AdminPage() {
                     <button
                       type="button"
                       onClick={() => setBrokerStatus(row.id, "active")}
-                      className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                      className="vk-btn vk-btn-jade vk-btn-sm"
                     >
                       {t("activate")}
                     </button>

@@ -18,13 +18,12 @@ import {
   type PaymentMethod,
 } from "@/lib/store";
 
-export const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition focus:border-jade focus:ring-2 focus:ring-mint/40";
+export const inputCls = "vk-input";
 export const labelCls = "mb-1.5 block text-xs font-semibold text-muted";
 export const btnPrimary =
-  "rounded-full bg-pine px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-jade disabled:opacity-50";
+  "vk-btn vk-btn-primary";
 export const btnGhost =
-  "rounded-full border border-line bg-white px-5 py-2.5 text-sm font-semibold text-pine transition hover:border-jade disabled:opacity-50";
+  "vk-btn vk-btn-ghost";
 
 export function Field({
   label,
@@ -69,11 +68,11 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-soft sm:rounded-3xl"
+        className="vk-modal-in max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-pop sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h3 id={titleId} className="font-display text-2xl font-semibold text-pine">{title}</h3>
+          <h3 id={titleId} className="vk-h-section">{title}</h3>
           <button
             ref={closeRef}
             type="button"
@@ -91,11 +90,11 @@ export function Modal({
 }
 
 const PILL: Record<BillStatus, string> = {
-  paid: "bg-mist text-pine",
-  partial: "bg-[#F7ECD2] text-[#7A5A12]",
-  due: "bg-[#F7ECD2] text-[#7A5A12]",
-  overdue: "bg-[#FBE9E7] text-[#93302A]",
-  pending: "bg-[#E4EBFB] text-[#2B4A8C]",
+  paid: "vk-pill-ok",
+  partial: "vk-pill-warn",
+  due: "vk-pill-warn",
+  overdue: "vk-pill-danger",
+  pending: "vk-pill-info",
 };
 const PILL_LABEL: Record<BillStatus, DictKey> = {
   paid: "paid",
@@ -109,7 +108,7 @@ export function StatusPill({ status }: { status: BillStatus }) {
   const { t } = useLang();
   return (
     <span
-      className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${PILL[status]}`}
+      className={`vk-pill ${PILL[status]}`}
     >
       {t(PILL_LABEL[status])}
     </span>
@@ -125,7 +124,7 @@ export function RemindButton({ bill }: { bill: Bill }) {
       href={reminderLink(state, bill, lang)}
       target="_blank"
       rel="noreferrer"
-      className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-4 py-2 text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+      className="rounded-full border border-waborder bg-wawash px-4 py-2 text-sm font-semibold text-jade transition hover:border-jade"
     >
       {t("remind")}
     </a>
@@ -155,7 +154,7 @@ export function BulkRemindModal({
               href={reminderLink(state, bill, lang)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-stone"
+              className="flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-ground"
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold text-pine">{tenant?.name}</span>
@@ -164,7 +163,7 @@ export function BulkRemindModal({
                 </span>
               </span>
               <span className="font-semibold text-pine">{taka(due)}</span>
-              <span className="rounded-full bg-[#EAF7F0] px-3 py-1.5 text-xs font-semibold text-[#0B7558]">
+              <span className="rounded-full bg-wawash px-3 py-1.5 text-xs font-semibold text-jade">
                 WhatsApp →
               </span>
             </a>
@@ -198,10 +197,10 @@ export function ReceiptModal({
   ];
   return (
     <Modal title={t("rentReceipt")} onClose={onClose}>
-      <div id="receipt" className="rounded-2xl border border-line bg-white p-6">
+      <div id="receipt" className="vk-card p-6">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <Logo markClassName="h-10 w-10" />
-          <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+          <span className="vk-pill vk-pill-ok">
             {t("paid")}
           </span>
         </div>
@@ -269,7 +268,7 @@ export function PaymentModal({
 
   return (
     <Modal title={t("recordPayment")} onClose={onClose}>
-      <div className="rounded-2xl bg-stone p-4 text-sm">
+      <div className="vk-panel p-4 text-sm">
         <p className="font-semibold text-pine">{tenant?.name}</p>
         <p className="mt-0.5 text-muted">{seatLocation(state, bill.seatId)}</p>
         <div className="mt-3 space-y-1 text-muted">
@@ -339,7 +338,7 @@ export function PaymentModal({
             type="checkbox"
             checked={pending}
             onChange={(e) => setPending(e.target.checked)}
-            className="h-4 w-4 accent-[#0B7558]"
+            className="h-4 w-4 accent-jade"
           />
           {t("needsApprovalCheck")}
         </label>

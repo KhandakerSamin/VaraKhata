@@ -9,8 +9,8 @@ import { waNumber } from "@/lib/whatsapp";
 import { HoldToConfirm } from "@/components/motion";
 
 const STAGES: { key: LeadStage; label: DictKey; pill: string }[] = [
-  { key: "interested", label: "stageInterested", pill: "bg-[#E4EBFB] text-[#2B4A8C]" },
-  { key: "visited", label: "stageVisited", pill: "bg-[#F7ECD2] text-[#7A5A12]" },
+  { key: "interested", label: "stageInterested", pill: "bg-infowash text-infoink" },
+  { key: "visited", label: "stageVisited", pill: "bg-warnwash text-warnink" },
   { key: "booked", label: "stageBooked", pill: "bg-mist text-pine" },
 ];
 
@@ -90,8 +90,8 @@ export default function LeadsPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">{t("leads")}</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <p className="vk-eyebrow">{t("leads")}</p>
+          <h1 className="mt-3 vk-h-page">
             {t("leadsTitle")}
           </h1>
           <p className="mt-2 max-w-2xl text-muted">{t("leadsNote")}</p>
@@ -106,7 +106,7 @@ export default function LeadsPage() {
 
       {/* Pipeline */}
       {state.leads.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
+        <p className="mt-8 vk-empty">
           {t("noLeads")}
         </p>
       ) : (
@@ -114,8 +114,8 @@ export default function LeadsPage() {
           {STAGES.map((stage) => {
             const leads = state.leads.filter((l) => l.stage === stage.key);
             return (
-              <section key={stage.key} className="rounded-3xl border border-line bg-white p-5">
-                <h2 className="flex items-center justify-between font-display text-xl font-semibold text-pine">
+              <section key={stage.key} className="vk-card p-5">
+                <h2 className="flex items-center justify-between vk-h-sub">
                   {t(stage.label)}
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${stage.pill}`}>
                     {leads.length}
@@ -123,7 +123,7 @@ export default function LeadsPage() {
                 </h2>
                 <div className="mt-4 space-y-3">
                   {leads.map((lead) => (
-                    <article key={lead.id} className="rounded-2xl border border-line bg-stone p-4">
+                    <article key={lead.id} className="vk-panel border border-line p-4">
                       <p className="font-semibold text-pine">{lead.name}</p>
                       <p className="mt-0.5 text-sm text-muted">{lead.listingTitle}</p>
                       <p className="mt-0.5 text-sm text-muted">{lead.phone} · {lead.date}</p>
@@ -132,7 +132,7 @@ export default function LeadsPage() {
                           href={`https://wa.me/${waNumber(lead.phone)}?text=${encodeURIComponent(waLead(lead.name, lead.listingTitle))}`}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                          className="vk-btn vk-btn-jade vk-btn-sm"
                         >
                           {t("contactWhatsApp")}
                         </a>
@@ -161,8 +161,8 @@ export default function LeadsPage() {
       )}
 
       {/* Booking holds */}
-      <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-        <h2 className="font-display text-2xl font-semibold text-pine">
+      <section className="mt-6 vk-card p-6">
+        <h2 className="vk-h-section">
           {t("holdsTitle")} · {holds.length}
         </h2>
         {holds.length === 0 ? (
@@ -175,12 +175,12 @@ export default function LeadsPage() {
                 (hold.status === "active" && new Date(hold.expiresAt).getTime() <= now);
               const live = hold.status === "active" && !expired;
               const pill = expired
-                ? "bg-[#F9E8E6] text-[#93302A]"
+                ? "bg-dangerwash text-dangerink"
                 : hold.status === "confirmed"
                   ? "bg-mist text-pine"
                   : hold.status === "released"
-                    ? "bg-stone text-muted"
-                    : "bg-[#F7ECD2] text-[#7A5A12]";
+                    ? "bg-ground text-muted"
+                    : "bg-warnwash text-warnink";
               const pillLabel = expired
                 ? t("expiredWord")
                 : hold.status === "confirmed"
@@ -189,7 +189,7 @@ export default function LeadsPage() {
                     ? t("releasedWord")
                     : t("heldWord");
               return (
-                <article key={hold.id} className="rounded-2xl border border-line bg-stone p-4">
+                <article key={hold.id} className="vk-panel border border-line p-4">
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-semibold text-pine">{hold.title}</p>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${pill}`}>
@@ -208,14 +208,14 @@ export default function LeadsPage() {
                       <>
                         <button
                           type="button"
-                          className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                          className="vk-btn vk-btn-jade vk-btn-sm"
                           onClick={() => setHoldStatus(hold.id, "confirmed")}
                         >
                           {t("confirmWord")}
                         </button>
                         <button
                           type="button"
-                          className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-[#93302A] hover:text-[#93302A]"
+                          className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-dangerink hover:text-dangerink"
                           onClick={() => setHoldStatus(hold.id, "released")}
                         >
                           {t("releaseWord")}
@@ -230,7 +230,7 @@ export default function LeadsPage() {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                      className="vk-btn vk-btn-ghost vk-btn-sm"
                     >
                       {t("contactWhatsApp")}
                     </a>
@@ -243,8 +243,8 @@ export default function LeadsPage() {
       </section>
 
       {/* Listing reports */}
-      <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-        <h2 className="font-display text-2xl font-semibold text-pine">
+      <section className="mt-6 vk-card p-6">
+        <h2 className="vk-h-section">
           {t("listingReports")} · {openReports.length}
         </h2>
         {openReports.length === 0 ? (
@@ -252,7 +252,7 @@ export default function LeadsPage() {
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {openReports.map((report) => (
-              <article key={report.id} className="rounded-2xl border border-line bg-stone p-4">
+              <article key={report.id} className="vk-panel border border-line p-4">
                 <p className="font-semibold text-pine">{report.title}</p>
                 <p className="mt-1 text-sm text-muted">{report.reason}</p>
                 <p className="mt-0.5 text-sm text-muted">
@@ -263,14 +263,14 @@ export default function LeadsPage() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="rounded-full bg-[#93302A] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                    className="rounded-full bg-dangerink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
                     onClick={() => resolveReport(report.id, "hidden")}
                   >
                     {t("hideListing")}
                   </button>
                   <button
                     type="button"
-                    className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                    className="vk-btn vk-btn-ghost vk-btn-sm"
                     onClick={() => resolveReport(report.id, "dismissed")}
                   >
                     {t("dismissWord")}
@@ -286,7 +286,7 @@ export default function LeadsPage() {
               <li key={report.id} className="flex flex-wrap items-center gap-x-2">
                 <span className="line-through">{report.title}</span>
                 <span>· {report.date}</span>
-                <span className="rounded-full bg-stone px-2 py-0.5 text-xs font-semibold">
+                <span className="rounded-full bg-ground px-2 py-0.5 text-xs font-semibold">
                   {report.status === "hidden" ? t("hideListing") : t("dismissWord")}
                 </span>
               </li>
@@ -296,8 +296,8 @@ export default function LeadsPage() {
       </section>
 
       {/* Moderation */}
-      <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-        <h2 className="font-display text-2xl font-semibold text-pine">
+      <section className="mt-6 vk-card p-6">
+        <h2 className="vk-h-section">
           {t("pendingListings")} · {pending.length}
         </h2>
         {pending.length === 0 ? (
@@ -305,13 +305,13 @@ export default function LeadsPage() {
         ) : (
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {pending.map((l) => (
-              <article key={l.id} className="rounded-2xl border border-line bg-stone p-4">
+              <article key={l.id} className="vk-panel border border-line p-4">
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold text-pine">
                     {l.type === "seat" ? t("seatWord") : t("roomWord")} · {l.area} · {taka(l.rent)}{t("perMonthShort")}
                   </p>
                   {l.verified && (
-                    <span className="shrink-0 rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+                    <span className="shrink-0 vk-pill vk-pill-ok">
                       ✓ {t("verifiedWord")}
                     </span>
                   )}
@@ -324,14 +324,14 @@ export default function LeadsPage() {
                 <div className="mt-3 flex gap-2">
                   <button
                     type="button"
-                    className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                    className="vk-btn vk-btn-jade vk-btn-sm"
                     onClick={() => moderateListing(l.id, "published")}
                   >
                     {t("publish")}
                   </button>
                   <button
                     type="button"
-                    className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-[#93302A] hover:text-[#93302A]"
+                    className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-dangerink hover:text-dangerink"
                     onClick={() => moderateListing(l.id, "rejected")}
                   >
                     {t("reject")}
@@ -340,7 +340,7 @@ export default function LeadsPage() {
                     href={`https://wa.me/${waNumber(l.phone)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+                    className="vk-btn vk-btn-ghost vk-btn-sm"
                   >
                     {t("contactWhatsApp")}
                   </a>
@@ -360,14 +360,14 @@ export default function LeadsPage() {
 
         {published.length > 0 && (
           <>
-            <h3 className="mt-6 font-display text-xl font-semibold text-pine">
+            <h3 className="mt-6 vk-h-sub">
               {t("verifiedToggle")} · {published.length}
             </h3>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {published.map((l) => (
                 <article
                   key={l.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-stone p-4"
+                  className="flex items-center justify-between gap-3 vk-panel border border-line p-4"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-pine">
@@ -377,7 +377,7 @@ export default function LeadsPage() {
                       {l.posterName} · {l.phone}
                     </p>
                     {l.verified && (
-                      <span className="mt-1.5 inline-block rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+                      <span className="mt-1.5 inline-block vk-pill vk-pill-ok">
                         ✓ {t("verifiedWord")}
                       </span>
                     )}
@@ -395,8 +395,8 @@ export default function LeadsPage() {
       </section>
 
       {/* Waitlist */}
-      <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-        <h2 className="font-display text-2xl font-semibold text-pine">
+      <section className="mt-6 vk-card p-6">
+        <h2 className="vk-h-section">
           {t("waitlistTitle")} · {state.waitlist.length}
         </h2>
         {state.waitlist.length === 0 ? (
@@ -406,7 +406,7 @@ export default function LeadsPage() {
             {state.waitlist.map((w) => {
               const match = items.find((i) => matchesWaitlist(i, w));
               return (
-                <article key={w.id} className="rounded-2xl border border-line bg-stone p-4">
+                <article key={w.id} className="vk-panel border border-line p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-semibold text-pine">{w.name}</p>
@@ -415,7 +415,7 @@ export default function LeadsPage() {
                       </p>
                       <p className="mt-0.5 text-sm text-muted">{w.phone} · {w.date}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${match ? "bg-mist text-pine" : "bg-[#F7ECD2] text-[#7A5A12]"}`}>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${match ? "bg-mist text-pine" : "bg-warnwash text-warnink"}`}>
                       {match ? `✓ ${t("matchFound")}` : t("noMatchYet")}
                     </span>
                   </div>
@@ -437,13 +437,13 @@ export default function LeadsPage() {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                      className="vk-btn vk-btn-jade vk-btn-sm"
                     >
                       {t("contactWhatsApp")}
                     </a>
                     <button
                       type="button"
-                      className="rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:text-[#93302A]"
+                      className="rounded-full px-3 py-2 text-xs font-semibold text-muted transition hover:text-dangerink"
                       onClick={() => deleteWaitlist(w.id)}
                     >
                       {t("remove")}

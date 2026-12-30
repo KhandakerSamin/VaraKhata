@@ -57,12 +57,12 @@ export default function AgreementModal({
 
   return (
     <Modal title={t("rentAgreement")} onClose={onClose}>
-      <div id="receipt" className="rounded-2xl border border-line bg-white p-6">
+      <div id="receipt" className="vk-card p-6">
         <div className="flex items-center justify-between border-b border-line pb-4">
           <Logo markClassName="h-10 w-10" />
           <span className="text-xs font-semibold text-muted">{today}</span>
         </div>
-        <h3 className="mt-5 text-center font-display text-2xl font-semibold text-pine">
+        <h3 className="mt-5 text-center vk-h-section">
           Rent Agreement
         </h3>
         <p className="text-center font-bangla text-lg font-semibold text-jade">
@@ -78,7 +78,7 @@ export default function AgreementModal({
           ))}
         </dl>
 
-        <h4 className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-pine">
+        <h4 className="mt-6 vk-eyebrow text-pine">
           Rules / নিয়মাবলী
         </h4>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-ink">

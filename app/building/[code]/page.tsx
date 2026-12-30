@@ -148,7 +148,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
           </div>
         ) : !building ? (
           <div className="vk-card p-8 text-center">
-            <h1 className="font-display text-3xl font-semibold text-pine">
+            <h1 className="vk-h-section text-3xl">
               {bn ? "বিল্ডিং পাওয়া যায়নি" : "Building not found"}
             </h1>
             <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">
@@ -163,7 +163,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
         ) : done ? (
           <div className="vk-card p-8 text-center">
             <p className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mist text-2xl text-jade">✓</p>
-            <h1 className="mt-5 font-display text-3xl font-semibold text-pine">
+            <h1 className="mt-5 vk-h-section text-3xl">
               {bn ? "তথ্য পাঠানো হয়েছে" : "Your details are sent"}
             </h1>
             <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted">
@@ -175,7 +175,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
         ) : (
           <div className="vk-card overflow-hidden">
             <div className="bg-pine px-6 py-6 text-white sm:px-8">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-mint">{code}</p>
+              <p className="vk-eyebrow text-mint">{code}</p>
               <h1 className="mt-1.5 font-display text-3xl font-semibold sm:text-4xl">{building.name}</h1>
               <p className="mt-1 text-sm text-white/70">
                 {building.area} · {vacantCount} {bn ? "টা সিট খালি আছে" : "vacant seats"}
@@ -184,7 +184,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
 
             <div className="p-6 sm:p-8">
               {/* Sliding mode tabs */}
-              <div className="relative flex rounded-full border border-line bg-stone p-1">
+              <div className="relative flex rounded-full border border-line bg-ground p-1">
                 <span
                   aria-hidden
                   className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-pine transition-transform duration-300 ease-out"
@@ -208,15 +208,15 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                     />
                   </Field>
                   {returnPhone.replace(/\D/g, "").length >= 11 && !returningTenant && (
-                    <p className="mt-4 rounded-2xl bg-[#F7ECD2] px-4 py-3 text-sm font-medium text-[#7A5A12]">
+                    <p className="mt-4 rounded-2xl bg-warnwash px-4 py-3 text-sm font-medium text-warnink">
                       {bn
                         ? "এই নম্বরে এই বিল্ডিংয়ে কোনো বাসিন্দা পাওয়া যায়নি। নম্বরটা দেখে আবার লিখুন, অথবা নতুন হিসেবে তথ্য দিন।"
                         : "No resident with this number in this building. Check the number, or join as a new resident."}
                     </p>
                   )}
                   {returningTenant && (
-                    <div className="mt-5 rounded-2xl border border-line bg-stone p-5">
-                      <p className="font-display text-xl font-semibold text-pine">{returningTenant.name}</p>
+                    <div className="mt-5 vk-panel border border-line p-5">
+                      <p className="vk-h-sub">{returningTenant.name}</p>
                       <p className="mt-0.5 text-sm text-muted">{seatLocation(state, returningTenant.seatId)}</p>
                       {returningBill ? (
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -244,7 +244,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                 </div>
               ) : vacantCount === 0 ? (
                 <div className="mt-6">
-                  <p className="rounded-2xl bg-[#F7ECD2] px-4 py-3 text-sm font-medium text-[#7A5A12]">
+                  <p className="rounded-2xl bg-warnwash px-4 py-3 text-sm font-medium text-warnink">
                     {bn
                       ? "এই বিল্ডিংয়ে এখন কোনো সিট খালি নেই। নাম-নম্বর দিয়ে রাখুন, সিট খালি হলেই ব্যবস্থাপক জানাতে পারবেন।"
                       : "No vacant seat in this building right now. Leave your name and number — the manager can reach you when a seat opens."}
@@ -261,7 +261,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                           <input className={inputCls} value={form.phone} onChange={(e) => set("phone")(e.target.value)} placeholder="017…" inputMode="tel" />
                         </Field>
                       </div>
-                      {error && <p role="alert" className="mt-3 text-sm font-semibold text-[#93302A]">{error}</p>}
+                      {error && <p role="alert" className="mt-3 text-sm font-semibold text-dangerink">{error}</p>}
                       <button type="button" className={`${btnPrimary} mt-5 w-full py-3.5`} onClick={joinWaitlist}>
                         {bn ? "অপেক্ষা তালিকায় নাম দিন" : "Join the waitlist"}
                       </button>
@@ -271,7 +271,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
               ) : (
                 <>
                   {/* Floor picker */}
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                  <p className="mt-6 vk-eyebrow text-muted">
                     {bn ? "১ · তলা বেছে নিন" : "1 · Choose your floor"}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-2">
@@ -281,7 +281,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                         onClick={() => { setFloorId(f.id); setSeatId(""); }}
                         className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 active:scale-95 ${
                           activeFloor === f.id
-                            ? "bg-pine text-white shadow-md"
+                            ? "bg-pine text-white shadow-card"
                             : "border border-line bg-white text-muted hover:border-jade hover:text-pine"
                         }`}
                       >
@@ -291,20 +291,20 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                   </div>
 
                   {/* Room + seat picker */}
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                  <p className="mt-6 vk-eyebrow text-muted">
                     {bn ? "২ · রুম ও খালি সিট বেছে নিন" : "2 · Choose room and vacant seat"}
                   </p>
                   <div className="mt-2.5 space-y-2.5">
                     {rooms.map((room) => {
                       const roomSeats = state.seats.filter((s) => s.roomId === room.id);
                       return (
-                        <div key={room.id} className="rounded-2xl border border-line bg-white px-4 py-3">
+                        <div key={room.id} className="vk-card px-4 py-3">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="mr-1 font-semibold text-pine">
                               {bn ? "রুম" : "Room"} {room.number}
                               {room.flat ? <span className="text-muted"> · {room.flat}</span> : null}
                             </span>
-                            <span className="rounded-full bg-stone px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                            <span className="rounded-full bg-ground px-2.5 py-0.5 text-xs font-semibold text-muted">
                               {room.mode === "whole"
                                 ? bn ? "পুরো রুম" : "Whole room"
                                 : roomSeats.length === 1
@@ -321,9 +321,9 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                                   onClick={() => setSeatId(seat.id)}
                                   className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-95 ${
                                     taken
-                                      ? "cursor-not-allowed bg-stone text-muted/50 line-through"
+                                      ? "cursor-not-allowed bg-ground text-muted/50 line-through"
                                       : selected
-                                        ? "bg-jade text-white shadow-md"
+                                        ? "bg-jade text-white shadow-card"
                                         : "border border-jade/40 bg-mist/50 text-pine hover:border-jade"
                                   }`}
                                 >
@@ -339,7 +339,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                   </div>
 
                   {selectedSeat && selectedRoom && (
-                    <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-semibold text-pine">
+                    <p className="mt-4 vk-panel-mist px-4 py-3 text-sm font-semibold text-pine">
                       {seatLocation(state, selectedSeat.id)} · {taka(selectedSeat.rent)}
                       {building.utilityMode === "separate" && ` + ${bn ? "ইউটিলিটি" : "utility"} ${taka(building.utilityAmount)}`}
                       {building.advanceMonths > 0 &&
@@ -350,7 +350,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                   )}
 
                   {/* Profile */}
-                  <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                  <p className="mt-6 vk-eyebrow text-muted">
                     {bn ? "৩ · আপনার তথ্য দিন" : "3 · Your information"}
                   </p>
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
@@ -375,7 +375,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                   </div>
 
                   {error && (
-                    <p role="alert" className="mt-4 rounded-xl bg-[#FBE9E7] px-4 py-3 text-sm font-medium text-[#93302A]">{error}</p>
+                    <p role="alert" className="mt-4 rounded-xl bg-dangerwash px-4 py-3 text-sm font-medium text-dangerink">{error}</p>
                   )}
                   <button
                     type="button" onClick={submit} disabled={busy}

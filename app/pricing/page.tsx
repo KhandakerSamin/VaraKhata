@@ -39,10 +39,10 @@ export default function PricingPage() {
   return (
     <PublicShell title={t("pricingTitle")} intro={t("pricingNote")}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="rounded-3xl bg-deep p-7 text-stone">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-mint">{t("freePilot")}</p>
+        <div className="rounded-3xl bg-pine p-7 text-ground">
+          <p className="vk-eyebrow text-mint">{t("freePilot")}</p>
           <p className="mt-3 font-display text-4xl font-semibold">{bn ? "২ মাস ফ্রি" : "2 months free"}</p>
-          <p className="mt-3 leading-relaxed text-stone/75">
+          <p className="mt-3 leading-relaxed text-ground/75">
             {bn
               ? "আসল ভবন, আসল বাসিন্দা দিয়ে শুরু করুন। কার্ড লাগবে না।"
               : "Start on your real buildings with real residents. No card required."}
@@ -51,9 +51,9 @@ export default function PricingPage() {
             {t("startFreePilot")}
           </Link>
         </div>
-        <div className="rounded-3xl border border-line bg-white p-7">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">{bn ? "পাইলটের পর" : "After the pilot"}</p>
-          <p className="mt-3 font-display text-4xl font-semibold text-deep">৳5 <span className="text-lg text-muted">/ {bn ? "সিট / মাস" : "seat / month"}</span></p>
+        <div className="vk-card p-7">
+          <p className="vk-eyebrow">{bn ? "পাইলটের পর" : "After the pilot"}</p>
+          <p className="mt-3 vk-h-page">৳5 <span className="text-lg text-muted">/ {bn ? "সিট / মাস" : "seat / month"}</span></p>
           <ul className="mt-4 space-y-1.5 text-sm text-muted">
             <li>20 {bn ? "সিট" : "seats"} → ৳100/{bn ? "মাস" : "month"}</li>
             <li>100 {bn ? "সিট" : "seats"} → ৳500/{bn ? "মাস" : "month"}</li>
@@ -65,7 +65,7 @@ export default function PricingPage() {
       <Section heading={t("whatsIncluded")}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {included.map(([en, bnText]) => (
-            <li key={en} className="rounded-2xl border border-line bg-white px-4 py-3 text-[15px] text-ink">
+            <li key={en} className="vk-card px-4 py-3 text-[0.9375rem] text-ink">
               <span aria-hidden="true" className="mr-2 font-bold text-jade">✓</span>
               {bn ? bnText : en}
             </li>
@@ -74,14 +74,14 @@ export default function PricingPage() {
       </Section>
 
       <Section heading={t("faq")}>
-        <div className="divide-y divide-line rounded-3xl border border-line bg-white">
+        <div className="divide-y divide-line vk-card">
           {faqs.map(([qEn, qBn, aEn, aBn]) => (
             <details key={qEn} className="group px-6 py-4">
-              <summary className="cursor-pointer list-none font-semibold text-deep marker:hidden">
+              <summary className="cursor-pointer list-none font-semibold text-pine marker:hidden">
                 {bn ? qBn : qEn}
                 <span aria-hidden="true" className="float-right text-jade transition group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-2.5 text-[15px] leading-relaxed">{bn ? aBn : aEn}</p>
+              <p className="mt-2.5 text-[0.9375rem] leading-relaxed">{bn ? aBn : aEn}</p>
             </details>
           ))}
         </div>

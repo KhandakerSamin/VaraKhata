@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   const { t } = useLang();
   return (
     <PublicShell title={t("privacyTitle")}>
-      <p className="font-bangla rounded-2xl border border-line bg-white p-5 leading-relaxed text-muted">
+      <p className="font-bangla vk-card p-5 leading-relaxed text-muted">
         সংক্ষেপে: আপনার খাতা আপনারই। ব্যবস্থাপকের ডেটা ব্যবস্থাপকের, বাসিন্দার তথ্য শুধু তার ব্যবস্থাপকের কাছেই থাকে,
         আর যেকোনো সময় পুরো ডেটা এক্সপোর্ট করে নিয়ে যাওয়া যায়। আমরা ভাড়ার টাকা ধরে রাখি না, ডেটা বিক্রি করি না।
       </p>

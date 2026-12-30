@@ -203,14 +203,14 @@ export default function ToletPage() {
       : `Assalamu alaikum, I am ${rm.name.trim()}. I was looking for a roommate on VaraKhata and your profile in ${c.area} matched mine. Can we talk about sharing a seat/room?`;
 
   return (
-    <main id="main" className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-ground text-ink">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo markClassName="h-9 w-9" />
         <div className="flex items-center gap-3">
           <LangToggle />
           <Link
             href="/dashboard"
-            className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade"
+            className="vk-btn vk-btn-ghost vk-btn-sm"
           >
             {t("openDashboard")}
           </Link>
@@ -218,16 +218,16 @@ export default function ToletPage() {
       </header>
 
       <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+        <p className="vk-eyebrow">
           {t("tolet")}
         </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine sm:text-5xl">
+        <h1 className="mt-3 vk-h-page sm:text-5xl">
           {t("toletTitle")}
         </h1>
         <p className="mt-3 max-w-2xl text-muted">{t("toletNote")}</p>
 
         {/* Filters */}
-        <div className="mt-8 grid grid-cols-2 gap-3 rounded-3xl border border-line bg-white p-4 sm:p-5 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 vk-card p-4 sm:p-5 lg:grid-cols-4">
           <Field label={t("area")}>
             <select className={selectCls} value={area} onChange={(e) => setArea(e.target.value)}>
               <option value="all">{t("allAreas")}</option>
@@ -266,13 +266,13 @@ export default function ToletPage() {
         </p>
 
         {filtered.length === 0 ? (
-          <p className="mt-4 rounded-3xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
+          <p className="mt-4 vk-empty">
             {t("noListings")}
           </p>
         ) : (
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((i) => (
-              <article key={i.id} className="flex flex-col rounded-3xl border border-line bg-white p-5">
+              <article key={i.id} className="flex flex-col vk-card p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 className="font-semibold text-pine">{i.title}</h3>
@@ -290,18 +290,18 @@ export default function ToletPage() {
                           </span>
                         )}
                         {i.held && (
-                          <span className="rounded-full bg-[#F7ECD2] px-2.5 py-0.5 text-xs font-semibold text-[#7A5A12]">
+                          <span className="rounded-full bg-warnwash px-2.5 py-0.5 text-xs font-semibold text-warnink">
                             {t("heldWord")}
                           </span>
                         )}
                       </p>
                     )}
                   </div>
-                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${i.availableNow ? "bg-mist text-pine" : "bg-[#F7ECD2] text-[#7A5A12]"}`}>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${i.availableNow ? "bg-mist text-pine" : "bg-warnwash text-warnink"}`}>
                     {i.availableNow ? t("availableNow") : `${t("availableFrom")} ${i.availableLabel}`}
                   </span>
                 </div>
-                <p className="mt-4 font-display text-3xl font-semibold text-pine">
+                <p className="mt-4 vk-h-section text-3xl">
                   {taka(i.rent)}
                   <span className="text-base font-normal text-muted">{t("perMonthShort")}</span>
                 </p>
@@ -325,14 +325,14 @@ export default function ToletPage() {
                       href={`https://wa.me/${waNumber(i.contactPhone)}?text=${encodeURIComponent(waText(i))}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex-1 rounded-full bg-jade px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-pine"
+                      className="flex-1 vk-btn vk-btn-jade vk-btn-sm"
                     >
                       {t("contactWhatsApp")}
                     </a>
                   )}
                   <button
                     type="button"
-                    className="flex-1 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-semibold text-pine transition hover:border-jade"
+                    className="flex-1 vk-btn vk-btn-ghost vk-btn-sm"
                     onClick={() => { setInterestFor(i); setInterestSent(false); }}
                   >
                     {t("interested")}
@@ -344,7 +344,7 @@ export default function ToletPage() {
                     disabled={i.held}
                     className={`flex-1 rounded-full px-4 py-2.5 text-sm font-semibold transition ${
                       i.held
-                        ? "cursor-not-allowed bg-[#F7ECD2] text-[#7A5A12] opacity-80"
+                        ? "cursor-not-allowed bg-warnwash text-warnink opacity-80"
                         : "bg-pine text-white hover:bg-jade"
                     }`}
                     onClick={() => openHold(i)}
@@ -366,11 +366,11 @@ export default function ToletPage() {
 
         {/* Post + waitlist */}
         <div className="mt-10 grid gap-4 lg:grid-cols-2">
-          <section className="rounded-3xl border border-line bg-white p-6">
-            <h2 className="font-display text-2xl font-semibold text-pine">{t("postListing")}</h2>
+          <section className="vk-card p-6">
+            <h2 className="vk-h-section">{t("postListing")}</h2>
             <p className="mt-1 text-sm text-muted">{t("postListingNote")}</p>
             {postSent ? (
-              <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-pine">{t("listingSubmitted")}</p>
+              <p className="mt-4 vk-panel-mist px-4 py-3 text-sm font-medium text-pine">{t("listingSubmitted")}</p>
             ) : !showPost ? (
               <button type="button" className={`${btnPrimary} mt-4`} onClick={() => setShowPost(true)}>
                 {t("postListing")}
@@ -447,7 +447,7 @@ export default function ToletPage() {
             )}
           </section>
 
-          <section className="rounded-3xl border border-line bg-pine p-6 text-white">
+          <section className="rounded-card bg-pine p-6 text-white">
             <h2 className="font-display text-2xl font-semibold">{t("seatAlert")}</h2>
             <p className="mt-1 text-sm text-white/70">{t("seatAlertNote")}</p>
             {waitSent ? (
@@ -500,8 +500,8 @@ export default function ToletPage() {
         </div>
 
         {/* Roommate matching */}
-        <section className="mt-4 rounded-3xl border border-line bg-white p-6">
-          <h2 className="font-display text-2xl font-semibold text-pine">{t("roommateTitle")}</h2>
+        <section className="mt-4 vk-card p-6">
+          <h2 className="vk-h-section">{t("roommateTitle")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">{t("roommateNote")}</p>
           <form
             className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3"
@@ -551,13 +551,13 @@ export default function ToletPage() {
 
           {matches !== null && (
             <div className="mt-6">
-              <h3 className="font-display text-lg font-semibold text-pine">{t("yourMatches")}</h3>
+              <h3 className="vk-h-sub text-lg">{t("yourMatches")}</h3>
               {matches.length === 0 ? (
-                <p className="mt-3 rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-pine">{t("noMatches")}</p>
+                <p className="mt-3 vk-panel-mist px-4 py-3 text-sm font-medium text-pine">{t("noMatches")}</p>
               ) : (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {matches.map(({ candidate: c, score }) => (
-                    <article key={c.key} className="flex flex-col rounded-3xl border border-line bg-stone p-4">
+                    <article key={c.key} className="flex flex-col vk-panel border border-line p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <h4 className="font-semibold text-pine">{c.name}</h4>
@@ -595,7 +595,7 @@ export default function ToletPage() {
                         href={`https://wa.me/${waNumber(c.phone)}?text=${encodeURIComponent(roommateWaText(c))}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-4 rounded-full bg-jade px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-pine"
+                        className="mt-4 vk-btn vk-btn-jade vk-btn-sm"
                       >
                         {t("contactWhatsApp")}
                       </a>
@@ -618,7 +618,7 @@ export default function ToletPage() {
           </p>
           {interestSent ? (
             <>
-              <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-pine">{t("interestSent")}</p>
+              <p className="mt-4 vk-panel-mist px-4 py-3 text-sm font-medium text-pine">{t("interestSent")}</p>
               <button type="button" className={`${btnPrimary} mt-4 w-full`} onClick={() => setInterestFor(null)}>{t("done")}</button>
             </>
           ) : (
@@ -657,7 +657,7 @@ export default function ToletPage() {
           </p>
           {holdResult ? (
             <>
-              <p className={`mt-4 rounded-2xl px-4 py-3 text-sm font-medium ${holdResult === "done" ? "bg-mist text-pine" : "bg-[#F7ECD2] text-[#7A5A12]"}`}>
+              <p className={`mt-4 rounded-2xl px-4 py-3 text-sm font-medium ${holdResult === "done" ? "bg-mist text-pine" : "bg-warnwash text-warnink"}`}>
                 {holdResult === "done" ? t("holdDone") : t("alreadyHeld")}
               </p>
               <button type="button" className={`${btnPrimary} mt-4 w-full`} onClick={() => setHoldFor(null)}>{t("done")}</button>
@@ -704,7 +704,7 @@ export default function ToletPage() {
           </p>
           {reportDone ? (
             <>
-              <p className="mt-4 rounded-2xl bg-mist px-4 py-3 text-sm font-medium text-pine">{t("reportSent")}</p>
+              <p className="mt-4 vk-panel-mist px-4 py-3 text-sm font-medium text-pine">{t("reportSent")}</p>
               <button type="button" className={`${btnPrimary} mt-4 w-full`} onClick={() => setReportFor(null)}>{t("done")}</button>
             </>
           ) : (

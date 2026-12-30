@@ -49,7 +49,7 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-3xl border border-line bg-white p-4 shadow-soft lg:bottom-6">
+    <div className="fixed inset-x-4 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 vk-card p-4 shadow-card lg:bottom-6">
       <Logo wordmark={false} markClassName="h-11 w-11 shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-pine">{t("installApp")}</p>

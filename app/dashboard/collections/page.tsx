@@ -94,7 +94,7 @@ function MeterForm({ building, month }: { building: Building; month: string }) {
       </div>
 
       {rooms.length === 0 ? (
-        <p className="rounded-2xl bg-stone p-4 text-sm text-muted">{t("noRoomsYet")}</p>
+        <p className="vk-panel p-4 text-sm text-muted">{t("noRoomsYet")}</p>
       ) : (
         <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
           {rows.map(({ room, amount, perSeat }) => (
@@ -127,7 +127,7 @@ function MeterForm({ building, month }: { building: Building; month: string }) {
       )}
 
       {buildingBills.length === 0 && (
-        <p className="rounded-2xl bg-stone p-4 text-sm font-semibold text-pine">
+        <p className="vk-panel p-4 text-sm font-semibold text-pine">
           {t("generateFirst")}
         </p>
       )}
@@ -160,10 +160,10 @@ function MeterBillingSection({ month }: { month: string }) {
   const building = meterBuildings.find((b) => b.id === pickedId) ?? meterBuildings[0];
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-white px-5 py-5 sm:px-6">
+    <section className="mt-6 vk-card px-5 py-5 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-xl font-semibold text-pine">{t("meterBilling")}</h2>
+          <h2 className="vk-h-sub">{t("meterBilling")}</h2>
           <p className="mt-1 text-sm text-muted">
             {building ? t("meterNote") : t("noMeterBuilding")}
           </p>
@@ -235,10 +235,10 @@ export default function CollectionsPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {t("collections")}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-3 vk-h-page">
             {monthLabel(month)}
           </h1>
           <p className="mt-2 text-muted">
@@ -297,7 +297,7 @@ export default function CollectionsPage() {
         </button>
         <button
           type="button"
-          className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-5 py-2.5 text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+          className="rounded-full border border-waborder bg-wawash px-5 py-2.5 text-sm font-semibold text-jade transition hover:border-jade"
           onClick={() => setBulkRemind(true)}
         >
           {t("remindAll")}
@@ -331,7 +331,7 @@ export default function CollectionsPage() {
         ))}
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="mt-4 overflow-hidden vk-card">
         {filtered.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-muted">
             {bills.length === 0
@@ -407,7 +407,7 @@ export default function CollectionsPage() {
                   {pending.map((p) => (
                     <div
                       key={p.id}
-                      className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-stone px-4 py-3"
+                      className="mt-3 flex flex-wrap items-center gap-3 vk-panel px-4 py-3"
                     >
                       <p className="flex-1 text-muted">
                         Resident submitted {taka(p.amount)} via{" "}
@@ -416,7 +416,7 @@ export default function CollectionsPage() {
                       </p>
                       <button
                         type="button"
-                        className="rounded-full bg-jade px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-pine"
+                        className="vk-btn vk-btn-jade vk-btn-sm"
                         onClick={() => {
                           setPaymentStatus(p.id, "approved");
                           setReceipt({ ...p, status: "approved" });

@@ -56,14 +56,14 @@ export default function JoinPage({
   };
 
   return (
-    <main id="main" className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-ground text-ink">
       <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-5 py-5">
         <Logo markClassName="h-10 w-10" />
         <LangToggle />
       </header>
 
       <section className="mx-auto w-full max-w-2xl px-5 pb-16">
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-8">
+        <div className="vk-card p-6 shadow-card sm:p-8">
           {!ready ? (
             <p className="py-10 text-center text-muted">…</p>
           ) : done ? (
@@ -71,7 +71,7 @@ export default function JoinPage({
               <p className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mist text-2xl text-jade">
                 ✓
               </p>
-              <h1 className="mt-5 font-display text-3xl font-semibold text-pine">
+              <h1 className="mt-5 vk-h-section text-3xl">
                 {t("joinDoneTitle")}
               </h1>
               <p className="mx-auto mt-2 max-w-md leading-relaxed text-muted">
@@ -80,7 +80,7 @@ export default function JoinPage({
             </div>
           ) : !validInvite ? (
             <div className="py-8 text-center">
-              <h1 className="font-display text-3xl font-semibold text-pine">
+              <h1 className="vk-h-section text-3xl">
                 {t("joinTitle")}
               </h1>
               <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">
@@ -89,11 +89,11 @@ export default function JoinPage({
             </div>
           ) : (
             <>
-              <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-pine">
+              <h1 className="vk-h-section text-3xl">
                 {t("joinTitle")}
               </h1>
               <p className="mt-2 leading-relaxed text-muted">{t("joinNote")}</p>
-              <p className="mt-4 rounded-2xl bg-stone p-4 text-sm font-semibold text-pine">
+              <p className="mt-4 vk-panel p-4 text-sm font-semibold text-pine">
                 {seatLocation(state, seat.id)} · {t("seatRent")}{" "}
                 {taka(seat.rent)}
               </p>
@@ -152,7 +152,7 @@ export default function JoinPage({
               </div>
 
               {error && (
-                <p className="mt-4 text-sm font-semibold text-[#93302A]">
+                <p className="mt-4 text-sm font-semibold text-dangerink">
                   {error}
                 </p>
               )}

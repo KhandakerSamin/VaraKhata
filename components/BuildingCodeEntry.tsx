@@ -44,10 +44,10 @@ export default function BuildingCodeEntry({ compact = false }: { compact?: boole
     <div className={compact ? "" : "vk-card p-5 sm:p-6"}>
       {!compact && (
         <>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {bn ? "বাসিন্দাদের জন্য" : "For residents"}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-semibold text-pine">
+          <h2 className="mt-2 vk-h-section">
             {bn ? "বিল্ডিং কোড দিয়ে ঢুকুন" : "Enter your building code"}
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">
@@ -86,7 +86,7 @@ export default function BuildingCodeEntry({ compact = false }: { compact?: boole
         </button>
       </div>
       {error && (
-        <p role="alert" className="mt-3 rounded-xl bg-[#FBE9E7] px-3.5 py-2.5 text-sm font-medium text-[#93302A]">
+        <p role="alert" className="mt-3 rounded-xl bg-dangerwash px-3.5 py-2.5 text-sm font-medium text-dangerink">
           {error}
         </p>
       )}

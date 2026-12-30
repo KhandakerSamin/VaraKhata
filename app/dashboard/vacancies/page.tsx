@@ -76,7 +76,7 @@ export default function VacanciesPage() {
     return (
       <article
         key={seat.id}
-        className="flex flex-col rounded-3xl border border-line bg-white p-5"
+        className="flex flex-col vk-card p-5"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -87,7 +87,7 @@ export default function VacanciesPage() {
             <span
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                 isFreeing
-                  ? "bg-[#F7ECD2] text-[#7A5A12]"
+                  ? "bg-warnwash text-warnink"
                   : "bg-mist text-pine"
               }`}
             >
@@ -99,13 +99,13 @@ export default function VacanciesPage() {
               </span>
             )}
             {building?.listingsVerified && (
-              <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+              <span className="vk-pill vk-pill-ok">
                 ✓ {t("verifiedWord")}
               </span>
             )}
           </div>
         </div>
-        <p className="mt-4 font-display text-3xl font-semibold text-pine">
+        <p className="mt-4 vk-h-section text-3xl">
           {taka(seat.rent)}
           <span className="text-base font-normal text-muted">{t("perMonthShort")}</span>
         </p>
@@ -119,7 +119,7 @@ export default function VacanciesPage() {
             {t("currentTenant")}: {tenant.name}
           </p>
         )}
-        <pre className="mt-4 flex-1 whitespace-pre-wrap rounded-2xl bg-stone p-4 font-sans text-[13px] leading-relaxed text-muted">
+        <pre className="mt-4 flex-1 whitespace-pre-wrap vk-panel p-4 font-sans text-sm leading-relaxed text-muted">
           {text}
         </pre>
         <div className="mt-4 flex gap-2">
@@ -127,13 +127,13 @@ export default function VacanciesPage() {
             href={`https://wa.me/?text=${encodeURIComponent(text)}`}
             target="_blank"
             rel="noreferrer"
-            className="flex-1 rounded-full bg-jade px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-pine"
+            className="flex-1 vk-btn vk-btn-jade vk-btn-sm"
           >
             {t("shareWhatsApp")}
           </a>
           <button
             type="button"
-            className="rounded-full border border-line bg-white px-4 py-2.5 text-sm font-semibold text-pine transition hover:border-jade"
+            className="vk-btn vk-btn-ghost vk-btn-sm"
             onClick={async () => {
               await navigator.clipboard.writeText(text);
               setCopied(seat.id);
@@ -148,17 +148,17 @@ export default function VacanciesPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+      <p className="vk-eyebrow">
         {t("vacancies")}
       </p>
-      <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+      <h1 className="mt-3 vk-h-page">
         {t("vacanciesTitle")}
       </h1>
       <p className="mt-2 max-w-2xl text-muted">{t("vacanciesNote")}</p>
 
       {state.buildings.length > 0 && (
-        <section className="mt-8 rounded-3xl border border-line bg-white p-6">
-          <h2 className="font-display text-2xl font-semibold text-pine">
+        <section className="mt-8 vk-card p-6">
+          <h2 className="vk-h-section">
             {t("verifiedToggle")}
           </h2>
           <p className="mt-1 text-sm text-muted">{t("verifiedNote")}</p>
@@ -166,13 +166,13 @@ export default function VacanciesPage() {
             {state.buildings.map((building) => (
               <div
                 key={building.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-stone p-4"
+                className="flex items-center justify-between gap-3 vk-panel border border-line p-4"
               >
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-pine">{building.name}</p>
                   <p className="mt-0.5 truncate text-sm text-muted">{building.area}</p>
                   {building.listingsVerified && (
-                    <span className="mt-1.5 inline-block rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+                    <span className="mt-1.5 inline-block vk-pill vk-pill-ok">
                       ✓ {t("verifiedWord")}
                     </span>
                   )}
@@ -200,14 +200,14 @@ export default function VacanciesPage() {
       )}
 
       {vacant.length === 0 && freeing.length === 0 ? (
-        <p className="mt-8 rounded-3xl border border-line bg-white px-6 py-10 text-center text-sm text-muted">
+        <p className="mt-8 vk-empty">
           {t("noVacancies")}
         </p>
       ) : (
         <>
           {vacant.length > 0 && (
             <section className="mt-8">
-              <h2 className="font-display text-2xl font-semibold text-pine">
+              <h2 className="vk-h-section">
                 {t("vacantNow")} · {vacant.length}
               </h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,7 +217,7 @@ export default function VacanciesPage() {
           )}
           {freeing.length > 0 && (
             <section className="mt-10">
-              <h2 className="font-display text-2xl font-semibold text-pine">
+              <h2 className="vk-h-section">
                 {t("freeingNextMonth")} · {freeing.length}
               </h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

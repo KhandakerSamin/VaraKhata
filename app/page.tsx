@@ -93,7 +93,7 @@ export default function Home() {
 
   return (
     <main id="main" className="min-h-screen text-ink">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-[#F4F7F5]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-ground/85 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted lg:flex">
@@ -119,7 +119,7 @@ export default function Home() {
       <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:px-8 sm:pt-20">
         <div className="grid items-start gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="vk-fade-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-jade/25 bg-mist px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-jade">
+            <p className="inline-flex items-center gap-2 rounded-full border border-jade/25 bg-mist px-3.5 py-1.5 vk-eyebrow">
               <span className="h-1.5 w-1.5 rounded-full bg-jade" />
               {bn ? "বাংলাদেশের বাসা ব্যবস্থাপকদের জন্য" : "For property managers in Bangladesh"}
             </p>
@@ -152,24 +152,24 @@ export default function Home() {
           <div className="vk-card vk-fade-up p-6 sm:p-7" style={{ animationDelay: "120ms" }}>
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="font-display text-2xl font-semibold text-pine">January 2027</h2>
+                <h2 className="vk-h-section">January 2027</h2>
                 <p className="mt-1 text-sm text-muted">Deadline 12 Jan · 85 of 100 collected</p>
               </div>
               <span className="rounded-full bg-mist px-3 py-1 text-xs font-bold tracking-widest text-pine">FAISAL01</span>
             </div>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-stone">
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-ground">
               <div className="h-full w-[85%] rounded-full bg-jade transition-all duration-1000" />
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl bg-stone p-4">
+              <div className="vk-panel p-4">
                 <p className="text-xs text-muted">Collected</p>
                 <p className="mt-1 text-lg font-bold tracking-tight text-pine"><AnimatedTaka amount={255000} /></p>
               </div>
-              <div className="rounded-2xl bg-stone p-4">
+              <div className="vk-panel p-4">
                 <p className="text-xs text-muted">Still due</p>
                 <p className="mt-1 text-lg font-bold tracking-tight text-pine">15</p>
               </div>
-              <div className="rounded-2xl bg-stone p-4">
+              <div className="vk-panel p-4">
                 <p className="text-xs text-muted">Vacant seats</p>
                 <p className="mt-1 text-lg font-bold tracking-tight text-pine">4</p>
               </div>
@@ -177,8 +177,8 @@ export default function Home() {
             <div className="mt-5 space-y-2.5 text-sm">
               {[
                 ["Room 301 · Rakib", "Paid", "bg-mist text-pine"],
-                ["Room 302 · Sakib", "Due ৳1,500", "bg-[#F7ECD2] text-[#7A5A12]"],
-                ["Room 401 · Tanvir", "Overdue", "bg-[#FBE9E7] text-[#93302A]"],
+                ["Room 302 · Sakib", "Due ৳1,500", "bg-warnwash text-warnink"],
+                ["Room 401 · Tanvir", "Overdue", "bg-dangerwash text-dangerink"],
                 ["Room 402 · Hasan", "Paid", "bg-mist text-pine"],
               ].map(([label, status, pill]) => (
                 <div key={label} className="vk-row flex items-center justify-between rounded-xl border border-line px-4 py-3">
@@ -201,14 +201,14 @@ export default function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+              <p className="vk-eyebrow">
                 {bn ? "কী কী পাবেন" : "What it does"}
               </p>
-              <h2 className="mt-4 max-w-2xl font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+              <h2 className="mt-4 max-w-2xl vk-h-page">
                 {bn ? "খাতা যা করতো, খাতা ছাড়াই।" : "Everything the notebook did, without the notebook."}
               </h2>
             </div>
-            <div className="relative flex rounded-full border border-line bg-stone p-1">
+            <div className="relative flex rounded-full border border-line bg-ground p-1">
               <span aria-hidden className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-pine transition-transform duration-300 ease-out"
                 style={{ transform: audience === "resident" ? "translateX(calc(100% + 4px))" : "translateX(4px)" }} />
               {(["manager", "resident"] as const).map((a) => (
@@ -223,7 +223,7 @@ export default function Home() {
             {features.map(([title, body]) => (
               <article key={title} className="group border-t-2 border-line pt-6 transition-colors hover:border-jade">
                 <h3 className="text-base font-semibold text-pine">{title}</h3>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{body}</p>
+                <p className="mt-2.5 text-[0.9375rem] leading-relaxed text-muted">{body}</p>
               </article>
             ))}
           </div>
@@ -232,7 +232,7 @@ export default function Home() {
 
       {/* How it works */}
       <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+        <p className="vk-eyebrow">
           {bn ? "কীভাবে কাজ করে" : "How it works"}
         </p>
         <div className="mt-10 grid gap-10 md:grid-cols-3">
@@ -243,19 +243,20 @@ export default function Home() {
           ].map(([n, title, body]) => (
             <article key={n}>
               <p className="font-display text-lg font-semibold text-jade">{n}</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold text-pine">{title}</h3>
+              <h3 className="mt-3 vk-h-section">{title}</h3>
               <p className="mt-2.5 leading-relaxed text-muted">{body}</p>
             </article>
           ))}
         </div>
       </section>
 
+
       {/* Pricing with animated counting */}
       <section id="pricing" className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
-        <div className="overflow-hidden rounded-[2rem] bg-pine px-6 py-12 text-white shadow-2xl sm:px-12">
+        <div className="overflow-hidden rounded-card bg-pine px-6 py-12 text-white shadow-pop sm:px-12">
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-mint">{t("pricing")}</p>
+              <p className="vk-eyebrow text-mint">{t("pricing")}</p>
               <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.02em]">
                 {bn ? "সিট প্রতি মাসে মাত্র ৳৫।" : "৳5 per seat, per month."}
               </h2>
@@ -271,7 +272,7 @@ export default function Home() {
                 </label>
                 <input type="range" min={10} max={500} step={10} value={seats}
                   onChange={(e) => setSeats(Number(e.target.value))}
-                  className="mt-2 w-full accent-[#5EE2B0]" aria-label={bn ? "সিট সংখ্যা" : "Number of seats"} />
+                  className="mt-2 w-full accent-mint" aria-label={bn ? "সিট সংখ্যা" : "Number of seats"} />
                 <p className="mt-2 text-sm text-white/70">
                   {bn ? "মাসে" : "That is"}{" "}
                   <span className="font-display text-2xl font-semibold text-mint">৳{displayPrice.toLocaleString("en-IN")}</span>

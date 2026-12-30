@@ -46,7 +46,7 @@ export default function CaretakerPage() {
   };
 
   return (
-    <main id="main" className="min-h-screen bg-stone px-5 py-8 text-ink">
+    <main id="main" className="min-h-screen bg-ground px-5 py-8 text-ink">
       <div className="mx-auto w-full max-w-2xl">
         <div className="flex items-center justify-between">
           <Link href="/">
@@ -55,26 +55,26 @@ export default function CaretakerPage() {
           <LangToggle />
         </div>
 
-        <p className="mt-10 text-xs font-bold uppercase tracking-[0.18em] text-jade">
+        <p className="mt-10 vk-eyebrow">
           {t("caretaker")}
         </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+        <h1 className="mt-3 vk-h-page">
           {t("caretakerTitle")}
         </h1>
         <p className="mt-2 leading-relaxed text-muted">{t("caretakerNote")}</p>
 
         <div className="mt-6 grid grid-cols-2 gap-4">
-          <div className="rounded-3xl border border-line bg-white p-5">
-            <p className="font-display text-3xl font-semibold text-pine">{dueBills.length}</p>
+          <div className="vk-card p-5">
+            <p className="vk-h-section text-3xl">{dueBills.length}</p>
             <p className="mt-1 text-sm text-muted">{t("dueTenants")}</p>
           </div>
-          <div className="rounded-3xl border border-line bg-white p-5">
-            <p className="font-display text-3xl font-semibold text-pine">{vacant}</p>
+          <div className="vk-card p-5">
+            <p className="vk-h-section text-3xl">{vacant}</p>
             <p className="mt-1 text-sm text-muted">{t("vacantSeats")}</p>
           </div>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="mt-6 overflow-hidden vk-card">
           {dueBills.length === 0 ? (
             <p className="px-6 py-10 text-center text-sm text-muted">{t("noDueToday")}</p>
           ) : (
@@ -101,7 +101,7 @@ export default function CaretakerPage() {
                       </div>
                     </div>
                     {pendingCash ? (
-                      <p className="mt-3 rounded-2xl bg-mist px-4 py-2.5 text-sm font-medium text-pine">
+                      <p className="mt-3 vk-panel-mist px-4 py-2.5 text-sm font-medium text-pine">
                         ✓ {t("collectedPending")}
                       </p>
                     ) : (
@@ -116,7 +116,7 @@ export default function CaretakerPage() {
                           href={reminderLink(state, bill, lang)}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-3 py-2.5 text-center text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+                          className="rounded-full border border-waborder bg-wawash px-3 py-2.5 text-center text-sm font-semibold text-jade transition hover:border-jade"
                         >
                           WhatsApp
                         </a>

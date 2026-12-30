@@ -320,7 +320,7 @@ function Shell({ children }: { children: ReactNode }) {
               <OriginPopover
                 origin="top-right"
                 ariaLabel={t("loggedInAs")}
-                triggerClassName="flex items-center gap-2.5 rounded-full border border-line bg-white py-1 pl-1 pr-3 shadow-sm transition hover:border-jade"
+                triggerClassName="flex items-center gap-2.5 rounded-full border border-line bg-white py-1 pl-1 pr-3 shadow-card transition hover:border-jade"
                 trigger={
                   <>
                     <span
@@ -332,7 +332,7 @@ function Shell({ children }: { children: ReactNode }) {
                     <span className="hidden max-w-32 truncate text-sm font-semibold text-pine md:block">
                       {displayName}
                     </span>
-                    <span aria-hidden="true" className="text-[10px] text-muted">
+                    <span aria-hidden="true" className="text-xs text-muted">
                       ▾
                     </span>
                   </>
@@ -357,7 +357,7 @@ function Shell({ children }: { children: ReactNode }) {
                         {t("building")} · {activeSeats} {t("activeSeats")}
                       </p>
                     </div>
-                    <div className="border-t border-[#E7EFEB] pt-1.5">
+                    <div className="border-t border-line pt-1.5">
                       <Link
                         href="/dashboard/settings"
                         onClick={close}
@@ -384,7 +384,7 @@ function Shell({ children }: { children: ReactNode }) {
                           close();
                           logout();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#93302A] transition hover:bg-[#FBE9E7]"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-dangerink transition hover:bg-dangerwash"
                       >
                         <span aria-hidden="true" className="w-4 text-center">
                           ⏻
@@ -398,7 +398,7 @@ function Shell({ children }: { children: ReactNode }) {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex rounded-full bg-pine px-4 py-2 text-sm font-semibold text-white transition hover:bg-jade"
+                className="inline-flex vk-btn vk-btn-primary vk-btn-sm"
               >
                 {t("login")}
               </Link>
@@ -430,7 +430,7 @@ function Shell({ children }: { children: ReactNode }) {
         {bottom.box && (
           <span
             aria-hidden="true"
-            className="absolute rounded-2xl bg-mist"
+            className="absolute vk-panel-mist"
             style={{
               ...bottom.pillStyle,
               top: (bottom.box?.top ?? 0) + 5,
@@ -449,7 +449,7 @@ function Shell({ children }: { children: ReactNode }) {
                 ref={bottom.register(item.href)}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors ${
+                className={`relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors ${
                   active ? "text-jade" : "text-muted"
                 }`}
               >

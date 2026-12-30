@@ -15,8 +15,8 @@ export function AnnouncementComposer() {
   const [sent, setSent] = useState(false);
 
   return (
-    <section className="my-6 rounded-3xl border border-line bg-white p-6">
-      <h2 className="font-display text-2xl font-semibold text-pine">
+    <section className="my-6 vk-card p-6">
+      <h2 className="vk-h-section">
         {t("announcements")}
       </h2>
       <p className="mt-1 text-sm text-muted">{t("announcementNote")}</p>
@@ -89,12 +89,12 @@ export function AnnouncementComposer() {
           {state.announcements.slice(0, 5).map((a) => {
             const building = state.buildings.find((b) => b.id === a.buildingId);
             return (
-              <li key={a.id} className="rounded-2xl bg-stone p-4">
+              <li key={a.id} className="vk-panel p-4">
                 <div className="flex items-start justify-between gap-3">
                   <p className="font-semibold text-pine">{a.title}</p>
                   <button
                     type="button"
-                    className="shrink-0 text-xs font-semibold text-muted transition hover:text-[#93302A]"
+                    className="shrink-0 text-xs font-semibold text-muted transition hover:text-dangerink"
                     onClick={() => deleteAnnouncement(a.id)}
                   >
                     {t("remove")}
@@ -122,13 +122,13 @@ export function TenantAnnouncements({ buildingId }: { buildingId?: string }) {
   );
   if (list.length === 0) return null;
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-white p-6">
-      <h2 className="font-display text-2xl font-semibold text-pine">
+    <section className="mt-6 vk-card p-6">
+      <h2 className="vk-h-section">
         {t("announcements")}
       </h2>
       <ul className="mt-4 space-y-3">
         {list.slice(0, 5).map((a) => (
-          <li key={a.id} className="rounded-2xl bg-mist/60 p-4">
+          <li key={a.id} className="vk-panel-mist p-4">
             <p className="font-semibold text-pine">{a.title}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{a.body}</p>
             <p className="mt-2 text-xs text-muted">{a.date}</p>

@@ -74,7 +74,7 @@ function AddTenantModal({ onClose }: { onClose: () => void }) {
             <input className={inputCls} value={nid} onChange={(e) => setNid(e.target.value)} />
           </Field>
           {seat && building && (
-            <p className="rounded-2xl bg-stone p-4 text-sm text-muted">
+            <p className="vk-panel p-4 text-sm text-muted">
               {t("moveInPayment")}: {taka(seat.rent)} {t("firstMonth")}
               {building.advanceMonths > 0
                 ? ` + ${taka(advance)} ${t("advanceWord")} (${building.advanceMonths} ${building.advanceMonths > 1 ? t("twoMonths").replace("2 ","")+"s" : t("oneMonth").replace("1 ","")}) = ${taka(seat.rent + advance)}`
@@ -147,10 +147,10 @@ export default function TenantsPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {t("tenants")}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-3 vk-h-page">
             {tenants.length} {t("tenants")}
           </h1>
           <p className="mt-2 text-muted">
@@ -165,9 +165,9 @@ export default function TenantsPage() {
 
       {/* Pending resident approvals from invite links */}
       {pendingInvites.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="mt-6 overflow-hidden vk-card">
           <div className="border-b border-line px-6 py-5">
-            <h2 className="font-display text-2xl font-semibold text-pine">
+            <h2 className="vk-h-section">
               {t("pendingApprovals")}
             </h2>
           </div>
@@ -190,7 +190,7 @@ export default function TenantsPage() {
                 <button
                   type="button"
                   onClick={() => approveInvite(invite.id)}
-                  className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                  className="vk-btn vk-btn-jade vk-btn-sm"
                 >
                   {t("approve")}
                 </button>
@@ -208,9 +208,9 @@ export default function TenantsPage() {
       )}
 
       {/* Invite links for vacant seats */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="mt-6 overflow-hidden vk-card">
         <div className="border-b border-line px-6 py-5">
-          <h2 className="font-display text-2xl font-semibold text-pine">
+          <h2 className="vk-h-section">
             {t("inviteTitle")}
           </h2>
           <p className="mt-1 text-sm text-muted">{t("inviteNote")}</p>
@@ -258,7 +258,7 @@ export default function TenantsPage() {
                         href={`https://wa.me/?text=${encodeURIComponent(link)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-4 py-2 text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+                        className="rounded-full border border-waborder bg-wawash px-4 py-2 text-sm font-semibold text-jade transition hover:border-jade"
                       >
                         WhatsApp
                       </a>
@@ -266,7 +266,7 @@ export default function TenantsPage() {
                   ) : (
                     <button
                       type="button"
-                      className="rounded-full bg-pine px-4 py-2 text-sm font-semibold text-white transition hover:bg-jade"
+                      className="vk-btn vk-btn-primary vk-btn-sm"
                       onClick={() => createInvite(seat.id)}
                     >
                       {t("generateInvite")}
@@ -286,7 +286,7 @@ export default function TenantsPage() {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="mt-6 overflow-hidden vk-card">
         {tenants.length === 0 ? (
           <p className="px-6 py-10 text-center text-sm text-muted">
             No residents match your search.
@@ -304,7 +304,7 @@ export default function TenantsPage() {
                     <p className="font-semibold text-pine">
                       {tenant.name}
                       {tenant.status === "notice" && (
-                        <span className="ml-2 rounded-full bg-[#F7ECD2] px-2.5 py-0.5 text-[11px] font-semibold text-[#7A5A12]">
+                        <span className="ml-2 rounded-full bg-warnwash px-2.5 py-0.5 text-xs font-semibold text-warnink">
                           Leaving — notice given
                         </span>
                       )}

@@ -7,7 +7,7 @@ export default function TermsPage() {
   const { t } = useLang();
   return (
     <PublicShell title={t("termsTitle")}>
-      <p className="font-bangla rounded-2xl border border-line bg-white p-5 leading-relaxed text-muted">
+      <p className="font-bangla vk-card p-5 leading-relaxed text-muted">
         সংক্ষেপে: VaraKhata একটি হিসাব রাখার সফটওয়্যার। ভাড়ার চুক্তি ব্যবস্থাপক ও বাসিন্দার মধ্যে,
         টাকা সরাসরি ব্যবস্থাপকের কাছে যায়। ফ্রি পাইলটের পর প্রতি সক্রিয় সিটে মাসে ৫ টাকা।
       </p>

@@ -3,12 +3,24 @@
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   VaraKhata design foundation
-   Pine #0C2B26 · Jade #0B7558 · Mint #5EE2B0 · Mist #F4F7F5
-   Fraunces (display) / Inter (UI) / Hind Siliguri (Bangla)
-   Motion is quiet and physical: short ease-out curves, small distances,
-   press feedback on everything tappable. All of it dies under
-   prefers-reduced-motion (see bottom).
+   VaraKhata design tokens + component library (design audit, 31 Dec 2026)
+   ---------------------------------------------------------------------------
+   Brand:      Pine #0C2B26 · Jade #0B7558 · Mint #5EE2B0 · Mist #F4F7F5
+   Type:       Fraunces display / Inter UI / Hind Siliguri Bangla.
+               Scale: hero 5xl-6xl · page title vk-h-page (4xl) ·
+               section vk-h-section (2xl) · sub vk-h-sub (xl) ·
+               body text-sm · meta text-xs · eyebrow vk-eyebrow.
+   Radius:     card 1.25rem · panel 1rem · input 0.85rem · pill/button full ·
+               modal 1.5rem. No other radii.
+   Spacing:    page gutter px-4 sm:px-6 · card padding p-5/p-6 ·
+               panel padding p-4 · section gap mt-6/mt-8.
+   Status:     ok=mist/pine · warn · danger · info · wa (tailwind tokens).
+               One pill shape everywhere: vk-pill + variant.
+   Components: vk-card, vk-panel(-mist), vk-btn(-primary/-jade/-ghost/-sm),
+               vk-input, vk-row, vk-table, vk-empty, vk-eyebrow, vk-h-*.
+               Pages compose these; one-off surface/button/heading classes
+               are a bug — extend the library instead.
+   Motion:     quiet and physical; dies under prefers-reduced-motion.
 --------------------------------------------------------------------------- */
 
 :root {
@@ -260,6 +272,114 @@ a {
   tr.vk-row > th {
     padding: 0.8rem 1rem;
     vertical-align: middle;
+  }
+
+  .vk-btn-sm {
+    padding: 0.5rem 1rem;
+  }
+
+  /* Headings — one hierarchy everywhere. Size utilities may override. */
+  .vk-h-page {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--pine);
+  }
+  .vk-h-section {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--pine);
+  }
+  .vk-h-sub {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--pine);
+  }
+  .vk-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--jade);
+  }
+
+  /* Inset panels inside cards (summaries, notes). */
+  .vk-panel {
+    background: var(--mist);
+    border-radius: 1rem;
+  }
+  .vk-panel-mist {
+    background: #e3f2ea;
+    border-radius: 1rem;
+  }
+
+  /* Status pill — single shape, token variants only. */
+  .vk-pill {
+    display: inline-block;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .vk-pill-ok { background: #e3f2ea; color: var(--pine); }
+  .vk-pill-warn { background: #f7ecd2; color: #7a5a12; }
+  .vk-pill-danger { background: #fbe9e7; color: #93302a; }
+  .vk-pill-info { background: #e4ebfb; color: #2b4a8c; }
+
+  /* Empty state — same card, centred, quiet. */
+  .vk-empty {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-card);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Data table — header wash, hairlines, tabular numbers, right-aligned
+     money via .vk-table .num. Wrap in overflow-x-auto on mobile. */
+  .vk-table {
+    width: 100%;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+  }
+  .vk-table thead th {
+    background: rgba(227, 242, 234, 0.55);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .vk-table tbody td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+  }
+  .vk-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  @media (hover: hover) {
+    .vk-table tbody tr:hover {
+      background: rgba(227, 242, 234, 0.45);
+    }
+  }
+  .vk-table .num,
+  .vk-table th.num {
+    text-align: right;
   }
 
   /* Dark glass panel for use on the pine sidebar. */

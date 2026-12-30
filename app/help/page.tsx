@@ -33,9 +33,9 @@ export default function HelpPage() {
   const list = (steps: [string, string][]) => (
     <ol className="space-y-4">
       {steps.map(([en, bnText], i) => (
-        <li key={en} className="flex gap-4 rounded-2xl border border-line bg-white p-5">
+        <li key={en} className="flex gap-4 vk-card p-5">
           <span aria-hidden="true" className="font-display text-xl font-semibold text-jade">{i + 1}</span>
-          <span className="text-[15px] leading-relaxed text-ink">{bn ? bnText : en}</span>
+          <span className="text-[0.9375rem] leading-relaxed text-ink">{bn ? bnText : en}</span>
         </li>
       ))}
     </ol>
@@ -54,7 +54,7 @@ export default function HelpPage() {
             href="https://wa.me/8801000000000?text=Assalamu%20alaikum%2C%20I%20need%20help%20with%20VaraKhata."
             target="_blank"
             rel="noreferrer"
-            className="inline-flex rounded-full bg-jade px-6 py-3 text-sm font-bold text-white transition hover:bg-pine"
+            className="inline-flex vk-btn vk-btn-jade"
           >
             WhatsApp
           </a>

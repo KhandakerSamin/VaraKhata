@@ -14,7 +14,7 @@ function Card({
 }) {
   return (
     <section className="vk-card p-6">
-      <h2 className="font-display text-2xl font-semibold text-pine">{title}</h2>
+      <h2 className="vk-h-section">{title}</h2>
       <div className="mt-5">{children}</div>
     </section>
   );
@@ -72,10 +72,10 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 py-8 sm:px-8 sm:py-10">
-      <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+      <p className="vk-eyebrow">
         {t("settings")}
       </p>
-      <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+      <h1 className="mt-3 vk-h-page">
         {t("settingsTitle")}
       </h1>
       <p className="mt-2 text-muted">{t("settingsNote")}</p>

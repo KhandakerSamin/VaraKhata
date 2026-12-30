@@ -114,10 +114,10 @@ export default function OverviewPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {monthLabel(month)}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-3 vk-h-page">
             {t("collections")}
           </h1>
           <p className="mt-2 text-muted">
@@ -131,10 +131,10 @@ export default function OverviewPage() {
 
       {/* Onboarding checklist — shown until dismissed */}
       {!state.onboardingDismissed && (
-        <section className="mt-8 overflow-hidden rounded-3xl border border-line bg-white">
+        <section className="mt-8 overflow-hidden vk-card">
           <div className="flex flex-wrap items-start justify-between gap-3 px-6 pt-6">
             <div className="min-w-0">
-              <h2 className="font-display text-2xl font-semibold text-pine">
+              <h2 className="vk-h-section">
                 {t("onboardingTitle")}
               </h2>
               <p className="mt-1 text-sm text-muted">
@@ -144,7 +144,7 @@ export default function OverviewPage() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+              <span className="vk-pill vk-pill-ok">
                 {onboardingDone}/{onboardingSteps.length}
               </span>
               <button
@@ -229,14 +229,14 @@ export default function OverviewPage() {
       </div>
 
       {/* Collection progress */}
-      <div className="mt-6 rounded-3xl border border-line bg-white p-6">
+      <div className="mt-6 vk-card p-6">
         <div className="flex items-center justify-between text-sm">
           <p className="font-semibold text-pine">{t("monthProgress")}</p>
-          <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+          <span className="vk-pill vk-pill-ok">
             {pct}% {t("collected")}
           </span>
         </div>
-        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone">
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-ground">
           <div
             className="h-full rounded-full bg-jade transition-all duration-1000 ease-out"
             style={{ width: `${pct}%` }}
@@ -246,9 +246,9 @@ export default function OverviewPage() {
 
       {/* Pending TrxID approvals */}
       {pending.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="mt-6 overflow-hidden vk-card">
           <div className="border-b border-line px-6 py-5">
-            <h2 className="font-display text-2xl font-semibold text-pine">
+            <h2 className="vk-h-section">
               {t("waitingApproval")}
             </h2>
             <p className="mt-1 text-sm text-muted">
@@ -281,7 +281,7 @@ export default function OverviewPage() {
                       setPaymentStatus(p.id, "approved");
                       setReceipt({ ...p, status: "approved" });
                     }}
-                    className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                    className="vk-btn vk-btn-jade vk-btn-sm"
                   >
                     {t("approve")}
                   </button>
@@ -300,10 +300,10 @@ export default function OverviewPage() {
       )}
 
       {/* Due list */}
-      <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="mt-6 overflow-hidden vk-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
           <div>
-            <h2 className="font-display text-2xl font-semibold text-pine">
+            <h2 className="vk-h-section">
               {t("dueList")}
             </h2>
             <p className="mt-1 text-sm text-muted">
@@ -315,7 +315,7 @@ export default function OverviewPage() {
               <button
                 type="button"
                 onClick={() => setBulkRemind(true)}
-                className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-4 py-2 text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+                className="rounded-full border border-waborder bg-wawash px-4 py-2 text-sm font-semibold text-jade transition hover:border-jade"
               >
                 {t("remindAll")}
               </button>
@@ -369,9 +369,9 @@ export default function OverviewPage() {
 
       {/* Complaints */}
       {openComplaints.length > 0 && (
-        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="mt-6 overflow-hidden vk-card">
           <div className="border-b border-line px-6 py-5">
-            <h2 className="font-display text-2xl font-semibold text-pine">
+            <h2 className="vk-h-section">
               {t("openComplaints")}
             </h2>
           </div>

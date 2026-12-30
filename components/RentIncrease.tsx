@@ -47,7 +47,7 @@ export default function RentIncreaseModal({
     <Modal title={`${t("rentIncrease")} — ${building.name}`} onClose={onClose}>
       <p className="text-sm leading-relaxed text-muted">{t("rentIncreaseNote")}</p>
       {building.rentIncreaseNote && (
-        <p className="mt-3 rounded-2xl bg-mist px-4 py-2.5 text-sm font-medium text-pine">
+        <p className="mt-3 vk-panel-mist px-4 py-2.5 text-sm font-medium text-pine">
           {building.rentIncreaseNote}
         </p>
       )}
@@ -96,7 +96,7 @@ export default function RentIncreaseModal({
           </Field>
         </div>
 
-        <div className="rounded-2xl bg-stone p-4 text-sm text-muted">
+        <div className="vk-panel p-4 text-sm text-muted">
           <p className="font-semibold text-pine">{t("previewWord")}</p>
           {example && (
             <p className="mt-1">
@@ -114,7 +114,7 @@ export default function RentIncreaseModal({
       </div>
 
       {done !== null ? (
-        <p className="mt-5 rounded-2xl bg-mist px-4 py-3 text-sm font-semibold text-pine">
+        <p className="mt-5 vk-panel-mist px-4 py-3 text-sm font-semibold text-pine">
           ✓ {t("increaseDone")} {done} {t("roomsWord2")}
         </p>
       ) : null}

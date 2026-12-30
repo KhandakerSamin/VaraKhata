@@ -78,7 +78,7 @@ function AddBuildingModal({ onClose }: { onClose: () => void }) {
           )}
         </div>
         {utilityMode === "meter" && (
-          <p className="rounded-2xl bg-stone p-4 text-sm text-muted">{t("meterNote")}</p>
+          <p className="vk-panel p-4 text-sm text-muted">{t("meterNote")}</p>
         )}
         <Field label={t("yourBkashPay")}>
           <input className={inputCls} value={bkash} onChange={(e) => setBkash(e.target.value)} placeholder="01712-345678" />
@@ -165,7 +165,7 @@ function AddRoomsModal({
             <input className={inputCls} type="number" min={1} max={8} value={seats} onChange={(e) => setSeats(Number(e.target.value))} />
           </Field>
         )}
-        <p className="rounded-2xl bg-stone p-4 text-sm text-muted">
+        <p className="vk-panel p-4 text-sm text-muted">
           {count} {t("roomsWillCreate")}
           {mode === "seat"
             ? `, ${seats} ${t("seatsEachAt")} ${taka(Math.round(rent / Math.max(seats, 1)))} ${t("perSeatEditable")}`
@@ -235,7 +235,7 @@ function SettingsModal({
         <p className="-mt-2 text-xs leading-relaxed text-muted">
           {bn ? "বাসিন্দারা varakhata.vercel.app-এ গিয়ে এই কোড লিখলেই এই বিল্ডিংয়ে ঢুকতে পারবেন। লগইন লাগবে না।" : "Residents type this code at varakhata.vercel.app to enter this building. No login needed."}
         </p>
-        {codeError && <p role="alert" className="rounded-xl bg-[#FBE9E7] px-3.5 py-2.5 text-sm font-medium text-[#93302A]">{codeError}</p>}
+        {codeError && <p role="alert" className="rounded-xl bg-dangerwash px-3.5 py-2.5 text-sm font-medium text-dangerink">{codeError}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={t("deadlineDay")}>
             <input className={inputCls} type="number" min={1} max={28} value={deadlineDay} onChange={(e) => setDeadlineDay(Number(e.target.value))} />
@@ -271,14 +271,14 @@ function SettingsModal({
           )}
         </div>
         {utilityMode === "meter" && (
-          <p className="rounded-2xl bg-stone p-4 text-sm text-muted">{t("meterNote")}</p>
+          <p className="vk-panel p-4 text-sm text-muted">{t("meterNote")}</p>
         )}
-        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-stone p-4">
+        <label className="flex cursor-pointer items-start gap-3 vk-panel border border-line p-4">
           <input
             type="checkbox"
             checked={listingsVerified}
             onChange={(e) => setListingsVerified(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 accent-[#0B7558]"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-jade"
           />
           <span>
             <span className="block text-sm font-semibold text-pine">{t("verifiedToggle")}</span>
@@ -337,10 +337,10 @@ export default function BuildingsPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {t("buildings")}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-3 vk-h-page">
             {t("yourBuildings")}
           </h1>
           <p className="mt-2 text-muted">
@@ -363,10 +363,10 @@ export default function BuildingsPage() {
         const vacant = buildingSeats.filter((s) => !s.tenantId).length;
 
         return (
-          <section key={building.id} className="mt-8 overflow-hidden rounded-3xl border border-line bg-white">
+          <section key={building.id} className="mt-8 overflow-hidden vk-card">
             <div className="flex flex-wrap items-center gap-3 border-b border-line px-6 py-5">
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-2xl font-semibold text-pine">
+                <h2 className="vk-h-section">
                   {building.name}
                 </h2>
                 <p className="mt-0.5 text-sm text-muted">
@@ -390,7 +390,7 @@ export default function BuildingsPage() {
 
             <div className="flex flex-wrap items-center gap-3 border-b border-line bg-mist/60 px-6 py-4">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-jade">
+                <p className="vk-eyebrow">
                   {bn ? "বাসিন্দাদের বিল্ডিং কোড" : "Resident building code"}
                 </p>
                 <p className="mt-0.5 font-display text-2xl font-bold tracking-[0.18em] text-pine">{building.joinCode ?? "—"}</p>
@@ -409,7 +409,7 @@ export default function BuildingsPage() {
                 {copied === building.id ? "✓ " + (bn ? "কপি হয়েছে" : "Copied") : bn ? "কোড কপি করুন" : "Copy code"}
               </button>
               <a
-                className="rounded-full bg-[#128C4B] px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-95"
+                className="rounded-full bg-wa px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-95"
                 target="_blank" rel="noreferrer"
                 href={`https://wa.me/?text=${encodeURIComponent(bn ? `আসসালামু আলাইকুম। varakhata.vercel.app ওয়েবসাইটে গিয়ে ${building.joinCode ?? ""} কোডটা লিখুন, তাহলেই ${building.name}-এর তথ্য পাবেন। নিজের রুম-সিট বেছে তথ্য দিন, অথবা মোবাইল নম্বর দিয়ে বিল দেখুন। লগইন লাগবে না।` : `Assalamu alaikum. Go to varakhata.vercel.app and enter code ${building.joinCode ?? ""} to open ${building.name}. Choose your room/seat or check your bill with your mobile number. No login needed.`)}`}
               >
@@ -429,14 +429,14 @@ export default function BuildingsPage() {
                 if (rooms.length === 0) return null;
                 return (
                   <div key={floor.id} className="border-b border-line px-6 py-5 last:border-b-0">
-                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                    <p className="vk-eyebrow text-muted">
                       {t("floor")} {floor.number}
                     </p>
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {rooms.map((room) => {
                         const seats = state.seats.filter((s) => s.roomId === room.id);
                         return (
-                          <div key={room.id} className="rounded-2xl border border-line bg-stone p-4">
+                          <div key={room.id} className="vk-panel border border-line p-4">
                             <div className="flex items-baseline justify-between">
                               <p className="font-semibold text-pine">
                                 Room {room.number}
@@ -452,7 +452,7 @@ export default function BuildingsPage() {
                                 return (
                                   <div key={seat.id} className="flex items-center gap-2 text-sm">
                                     <span
-                                      className={`h-2 w-2 shrink-0 rounded-full ${tenant ? "bg-jade" : "bg-[#D8C58A]"}`}
+                                      className={`h-2 w-2 shrink-0 rounded-full ${tenant ? "bg-jade" : "bg-warnink"}`}
                                     />
                                     <span className="min-w-0 flex-1 truncate text-ink">
                                       {room.mode === "seat" ? `${seat.label} · ` : ""}

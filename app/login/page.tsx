@@ -49,10 +49,10 @@ export default function LoginPage() {
         </div>
 
         <div className="vk-card mt-10 p-6 sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+          <p className="vk-eyebrow">
             {bn ? "ব্যবস্থাপক" : "Property Manager"}
           </p>
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-pine">
+          <h1 className="mt-2 vk-h-section text-3xl">
             {bn ? "ব্যবস্থাপক লগইন" : "Manager login"}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -61,7 +61,7 @@ export default function LoginPage() {
               : "Login is only for the manager, to keep the rent records safe. Residents never log in — they enter with a building code."}
           </p>
 
-          <div className="relative mt-6 flex rounded-full border border-line bg-stone p-1">
+          <div className="relative mt-6 flex rounded-full border border-line bg-ground p-1">
             <span aria-hidden className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-pine transition-transform duration-300 ease-out"
               style={{ transform: tab === "signup" ? "translateX(calc(100% + 4px))" : "translateX(4px)" }} />
             <button type="button" className={tabCls(tab === "login")} onClick={() => setTab("login")}>
@@ -88,14 +88,14 @@ export default function LoginPage() {
             </Field>
           </div>
           {tab === "signup" && (
-            <p className="mt-3 rounded-xl bg-mist px-3.5 py-2.5 text-xs leading-relaxed text-pine">
+            <p className="mt-3 vk-panel-mist px-3.5 py-2.5 text-xs leading-relaxed text-pine">
               {bn
                 ? "আপনার নাম থেকেই বিল্ডিং কোড তৈরি হবে — যেমন ফয়সাল হলে FAISAL01, FAISAL02। বাসিন্দারা এই কোড দিয়েই ঢুকবেন।"
                 : "Your building codes come from your name — Faisal gets FAISAL01, FAISAL02. Residents enter with that code."}
             </p>
           )}
 
-          {error && <p role="alert" className="mt-4 rounded-2xl bg-[#FBE9E7] px-4 py-3 text-sm font-medium text-[#93302A]">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-2xl bg-dangerwash px-4 py-3 text-sm font-medium text-dangerink">{error}</p>}
 
           <button type="button" onClick={submit} disabled={busy}
             className="vk-btn relative mt-6 w-full overflow-hidden bg-pine py-3.5 text-sm font-semibold text-white">

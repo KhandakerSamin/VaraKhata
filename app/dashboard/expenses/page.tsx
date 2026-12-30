@@ -64,8 +64,8 @@ export default function ExpensesPage() {
     <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">{t("expenses")}</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+          <p className="vk-eyebrow">{t("expenses")}</p>
+          <h1 className="mt-3 vk-h-page">
             {t("expensesTitle")}
           </h1>
           <p className="mt-2 max-w-2xl text-muted">{t("expensesNote")}</p>
@@ -78,8 +78,8 @@ export default function ExpensesPage() {
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
-        <section className="h-fit rounded-3xl border border-line bg-white p-6">
-          <h2 className="font-display text-2xl font-semibold text-pine">{t("addExpense")}</h2>
+        <section className="h-fit vk-card p-6">
+          <h2 className="vk-h-section">{t("addExpense")}</h2>
           <form
             className="mt-4 grid grid-cols-2 gap-3"
             onSubmit={(e) => {
@@ -126,7 +126,7 @@ export default function ExpensesPage() {
 
           <div className="mt-6 border-t border-line pt-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("monthExpenses")}</p>
-            <p className="mt-1 font-display text-4xl font-semibold text-pine">{taka(total)}</p>
+            <p className="mt-1 vk-h-page">{taka(total)}</p>
             {byCategory.length > 0 && (
               <dl className="mt-4 space-y-2 text-sm">
                 {byCategory.map((c) => (
@@ -150,8 +150,8 @@ export default function ExpensesPage() {
           </div>
         </section>
 
-        <section className="h-fit overflow-hidden rounded-3xl border border-line bg-white">
-          <h2 className="border-b border-line px-6 py-5 font-display text-2xl font-semibold text-pine">
+        <section className="h-fit overflow-hidden vk-card">
+          <h2 className="border-b border-line px-6 py-5 vk-h-section">
             {monthLabel(month)} · {monthExpenses.length}
           </h2>
           {monthExpenses.length === 0 ? (
@@ -173,7 +173,7 @@ export default function ExpensesPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-display text-xl font-semibold text-pine">{taka(e.amount)}</span>
+                      <span className="vk-h-sub">{taka(e.amount)}</span>
                       <HoldToConfirm onConfirm={() => deleteExpense(e.id)} className="rounded-full px-2 py-1 text-xs font-semibold text-muted" holdingLabel={t("remove") + "…"}>
                         {t("remove")}
                       </HoldToConfirm>
