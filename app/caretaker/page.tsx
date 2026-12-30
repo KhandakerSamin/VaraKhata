@@ -46,7 +46,7 @@ export default function CaretakerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-stone px-5 py-8 text-ink">
+    <main id="main" className="min-h-screen bg-stone px-5 py-8 text-ink">
       <div className="mx-auto w-full max-w-2xl">
         <div className="flex items-center justify-between">
           <Link href="/">

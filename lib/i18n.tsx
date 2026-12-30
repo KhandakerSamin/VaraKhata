@@ -533,6 +533,39 @@ const dict = {
   stepInvite: ["Share an invite link", "আমন্ত্রণের লিংক শেয়ার করুন"],
   dismissChecklist: ["Dismiss", "বন্ধ করুন"],
   doneWord: ["Done", "সম্পন্ন"],
+  // public pages
+  about: ["About", "আমাদের কথা"],
+  help: ["Help", "সাহায্য"],
+  privacy: ["Privacy", "গোপনীয়তা"],
+  terms: ["Terms", "শর্তাবলি"],
+  faq: ["Frequently asked questions", "সাধারণ জিজ্ঞাসা"],
+  skipToContent: ["Skip to content", "মূল অংশে যান"],
+  startFreePilot: ["Start free pilot", "ফ্রি পাইলট শুরু করুন"],
+  pricingTitle: ["Simple pricing that follows your seats", "সহজ মূল্য — আপনার সিট অনুযায়ী"],
+  pricingNote: [
+    "BDT 5 per active seat per month, after a free 2-month pilot. A 100-tenant building costs BDT 500 a month; a small broker pays less.",
+    "ফ্রি ২ মাসের পাইলটের পর প্রতি সক্রিয় সিটে মাসে ৫ টাকা। ১০০ ভাড়াটিয়ার ভবনে মাসে ৫০০ টাকা; ছোট ব্রোকার কম দেবেন।",
+  ],
+  whatsIncluded: ["What's included", "যা যা পাবেন"],
+  aboutTitle: ["The broker's notebook, digitised", "ব্রোকারের খাতা, এখন ডিজিটাল"],
+  helpTitle: ["Help centre", "সাহায্য কেন্দ্র"],
+  brokerGuide: ["Guide for brokers", "ব্রোকারদের জন্য নির্দেশিকা"],
+  tenantGuide: ["Guide for tenants", "ভাড়াটিয়াদের জন্য নির্দেশিকা"],
+  contactUs: ["Contact us", "যোগাযোগ করুন"],
+  privacyTitle: ["Privacy policy", "গোপনীয়তা নীতি"],
+  termsTitle: ["Terms of use", "ব্যবহারের শর্তাবলি"],
+  lastUpdated: ["Last updated", "সর্বশেষ হালনাগাদ"],
+  notFoundTitle: ["This page is vacant", "এই পেজটি খালি"],
+  notFoundNote: [
+    "The page you are looking for does not exist — like a seat that was never built.",
+    "আপনি যে পেজটি খুঁজছেন তা নেই — যেন এমন সিট যা কখনো বানানোই হয়নি।",
+  ],
+  errorTitle: ["Something went wrong", "কিছু একটা সমস্যা হয়েছে"],
+  errorNote: [
+    "Your data is safe in this browser. Please try again.",
+    "আপনার ডেটা এই ব্রাউজারেই নিরাপদ আছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  ],
+  tryAgain: ["Try again", "আবার চেষ্টা করুন"],
 
 } as const;
 
@@ -592,10 +625,11 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
   const on = dark ? "bg-mint text-pine" : "bg-pine text-white";
   const off = dark ? "text-white/70" : "text-muted";
   return (
-    <span className={`${base} ${dark ? "border-white/20" : "border-line bg-white"}`}>
+    <span role="group" aria-label="Language / ভাষা" className={`${base} ${dark ? "border-white/20" : "border-line bg-white"}`}>
       <button
         type="button"
         onClick={() => setLang("en")}
+        aria-pressed={lang === "en"}
         className={`px-3 py-1.5 transition ${lang === "en" ? on : off}`}
       >
         English
@@ -603,6 +637,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
       <button
         type="button"
         onClick={() => setLang("bn")}
+        aria-pressed={lang === "bn"}
         className={`px-3 py-1.5 font-bangla transition ${lang === "bn" ? on : off}`}
       >
         বাংলা

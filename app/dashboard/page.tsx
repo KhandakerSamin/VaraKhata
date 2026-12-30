@@ -10,7 +10,12 @@ import {
   StatusPill,
   btnPrimary,
 } from "@/components/ui";
-import { AnnouncementComposer } from "@/components/Announcements";
+import dynamic from "next/dynamic";
+
+const AnnouncementComposer = dynamic(
+  () => import("@/components/Announcements").then((m) => m.AnnouncementComposer),
+  { ssr: false },
+);
 import { useLang } from "@/lib/i18n";
 import {
   billPaid,

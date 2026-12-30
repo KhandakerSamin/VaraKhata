@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  billStatusCalc,
+  billTotalParts,
+  lateFeeFor,
+  meterShare,
+  seatRentFromRoom,
+  taka as takaCalc,
+} from "./calc";
+
 /**
  * VaraKhata local data layer.
  *
@@ -292,7 +301,7 @@ export interface State {
 export const uid = () =>
   Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 
-export const taka = (n: number) => "৳" + n.toLocaleString("en-IN");
+export const taka = takaCalc;
 
 export const monthKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -306,7 +315,7 @@ export const monthLabel = (key: string) => {
 };
 
 export function billTotal(b: Bill) {
-  return b.rent + b.utility + (b.lateFeeWaived ? 0 : b.lateFee);
+  return billTotalParts(b);
 }
 
 export function billPaid(state: State, billId: string) {
@@ -324,15 +333,14 @@ export function billPending(state: State, billId: string) {
 export type BillStatus = "paid" | "partial" | "due" | "overdue" | "pending";
 
 export function billStatus(state: State, b: Bill): BillStatus {
-  const paid = billPaid(state, b.id);
-  const total = billTotal(b);
-  if (paid >= total) return "paid";
-  if (billPending(state, b.id).length > 0) return "pending";
   const building = state.buildings.find((x) => x.id === b.buildingId);
-  const [y, m] = b.month.split("-").map(Number);
-  const deadline = new Date(y, m - 1, building?.deadlineDay ?? 12, 23, 59);
-  if (paid > 0) return "partial";
-  return new Date() > deadline ? "overdue" : "due";
+  return billStatusCalc({
+    total: billTotal(b),
+    paid: billPaid(state, b.id),
+    hasPending: billPending(state, b.id).length > 0,
+    month: b.month,
+    deadlineDay: building?.deadlineDay ?? 12,
+  });
 }
 
 export function seatLocation(state: State, seatId: string) {
@@ -712,7 +720,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             id: uid(),
             roomId: room.id,
             label: input.mode === "whole" ? "Whole room" : String.fromCharCode(65 + i),
-            rent: Math.round(input.rent / count),
+            rent: seatRentFromRoom(input.rent, count),
           });
         }
         created++;
@@ -918,15 +926,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setState((s) => ({
       ...s,
       bills: s.bills.map((b) => {
-        if (b.month !== month || b.lateFee > 0 || b.lateFeeWaived) return b;
+        if (b.month !== month) return b;
         const building = s.buildings.find((x) => x.id === b.buildingId);
-        if (!building || building.lateFee <= 0) return b;
-        if (billPaid(s, b.id) >= billTotal(b)) return b;
-        const [y, m] = month.split("-").map(Number);
-        const deadline = new Date(y, m - 1, building.deadlineDay, 23, 59);
-        if (new Date() <= deadline) return b;
+        if (!building) return b;
+        const fee = lateFeeFor({
+          month, deadlineDay: building.deadlineDay, fee: building.lateFee,
+          alreadyCharged: b.lateFee, waived: b.lateFeeWaived,
+          paid: billPaid(s, b.id), total: billTotal(b),
+        });
+        if (fee <= 0) return b;
         applied++;
-        return { ...b, lateFee: building.lateFee };
+        return { ...b, lateFee: fee };
       }),
     }));
     return applied;
@@ -1091,7 +1101,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return bs?.roomId === seat.roomId;
       });
       updated++;
-      return { ...bill, utility: Math.round(reading.amount / Math.max(1, roomBills.length)) };
+      return { ...bill, utility: meterShare(reading.units, reading.rate, roomBills.length) };
     });
     setState({
       ...s, bills,

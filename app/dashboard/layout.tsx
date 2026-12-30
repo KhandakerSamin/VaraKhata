@@ -37,7 +37,7 @@ function Shell({ children }: { children: ReactNode }) {
   const activeSeats = state.seats.filter((s) => s.tenantId).length;
 
   return (
-    <main className="min-h-screen bg-stone text-ink lg:grid lg:grid-cols-[260px_1fr]">
+    <main id="main" className="min-h-screen bg-stone text-ink lg:grid lg:grid-cols-[260px_1fr]">
       {/* Sidebar — desktop */}
       <aside className="sticky top-0 hidden h-screen border-r border-line bg-pine px-6 py-7 text-white lg:flex lg:flex-col">
         <Logo tone="light" markClassName="h-10 w-10" />

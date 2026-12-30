@@ -72,7 +72,7 @@ export default function TenantPortalPage() {
   const due = bill ? Math.max(billTotal(bill) - billPaid(state, bill.id), 0) : 0;
 
   return (
-    <main className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-stone text-ink">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo markClassName="h-9 w-9" />
         <div className="flex items-center gap-3">

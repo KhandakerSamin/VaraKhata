@@ -17,7 +17,7 @@ const config: Config = {
         jade: "#0B7558",
         pine: "#0C2B26",
         line: "#DCE8E2",
-        muted: "#667085",
+        muted: "#525E6D",
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],

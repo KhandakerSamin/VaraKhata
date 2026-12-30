@@ -203,7 +203,7 @@ export default function ToletPage() {
       : `Assalamu alaikum, I am ${rm.name.trim()}. I was looking for a roommate on VaraKhata and your profile in ${c.area} matched mine. Can we talk about sharing a seat/room?`;
 
   return (
-    <main className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-stone text-ink">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo markClassName="h-9 w-9" />
         <div className="flex items-center gap-3">

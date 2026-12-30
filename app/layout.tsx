@@ -99,6 +99,7 @@ export default function RootLayout({
       <body
         className={`${fraunces.variable} ${inter.variable} ${hindSiliguri.variable} font-sans antialiased`}
       >
+        <a href="#main" className="skip-link">Skip to content · মূল অংশে যান</a>
         <LangProvider>
           <StoreProvider>
             <ServiceWorkerRegister />

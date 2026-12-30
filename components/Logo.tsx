@@ -50,7 +50,10 @@ export default function Logo({
   const isLight = tone === "light";
 
   return (
-    <span className={`inline-flex items-center gap-3 ${className}`}>
+    <span
+      className={`inline-flex items-center gap-3 ${className}`}
+      {...(wordmark ? {} : { role: "img", "aria-label": "VaraKhata" })}
+    >
       <span
         className={`flex items-center justify-center rounded-[0.85rem] ${
           isLight ? "bg-mint" : "bg-pine"

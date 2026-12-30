@@ -56,7 +56,7 @@ export default function JoinPage({
   };
 
   return (
-    <main className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-stone text-ink">
       <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-5 py-5">
         <Logo markClassName="h-10 w-10" />
         <LangToggle />

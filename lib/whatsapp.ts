@@ -9,13 +9,8 @@ import {
 } from "./store";
 import type { Lang } from "./i18n";
 
-/** Normalise a Bangladeshi number for wa.me: 017… -> 88017… */
-export function waNumber(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("880")) return digits;
-  if (digits.startsWith("0")) return "88" + digits;
-  return digits;
-}
+export { waNumber } from "./calc";
+import { waNumber } from "./calc";
 
 export function reminderMessage(state: State, bill: Bill, lang: Lang) {
   const tenant = state.tenants.find((t) => t.id === bill.tenantId);

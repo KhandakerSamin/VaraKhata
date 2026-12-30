@@ -49,7 +49,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-stone text-ink">
       <header className="bg-pine text-white">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-8">
           <Logo tone="light" markClassName="h-10 w-10" />

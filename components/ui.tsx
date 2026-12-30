@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Logo from "@/components/Logo";
 import { useLang, type DictKey } from "@/lib/i18n";
 import { reminderLink } from "@/lib/whatsapp";
@@ -50,21 +50,35 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const titleId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    closeRef.current?.focus();
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-pine/50 p-0 sm:items-center sm:p-6"
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-soft sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h3 className="font-display text-2xl font-semibold text-pine">{title}</h3>
+          <h3 id={titleId} className="font-display text-2xl font-semibold text-pine">{title}</h3>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label="Close dialog"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-jade hover:text-pine"
           >
             ✕

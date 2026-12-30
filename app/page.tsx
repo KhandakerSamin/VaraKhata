@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { LangToggle, useLang } from "@/lib/i18n";
 import Logo from "@/components/Logo";
-import InstallPrompt from "@/components/InstallPrompt";
+import dynamic from "next/dynamic";
+
+const InstallPrompt = dynamic(() => import("@/components/InstallPrompt"), { ssr: false });
 
 const features = [
   {
@@ -65,7 +67,7 @@ const steps = [
 export default function Home() {
   const { t } = useLang();
   return (
-    <main className="min-h-screen bg-stone text-ink">
+    <main id="main" className="min-h-screen bg-stone text-ink">
       {/* Header */}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Logo />
@@ -76,9 +78,15 @@ export default function Home() {
           <a href="#how" className="transition hover:text-deep">
             {t("howItWorks")}
           </a>
-          <a href="#pricing" className="transition hover:text-deep">
+          <Link href="/pricing" className="transition hover:text-deep">
             {t("pricing")}
-          </a>
+          </Link>
+          <Link href="/about" className="transition hover:text-deep">
+            {t("about")}
+          </Link>
+          <Link href="/help" className="transition hover:text-deep">
+            {t("help")}
+          </Link>
           <Link href="/tolet" className="transition hover:text-deep">
             {t("tolet")}
           </Link>
@@ -282,9 +290,13 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center">
           <Logo markClassName="h-9 w-9" />
-          <p className="text-sm text-muted">
-            Rent management for brokers and landlords in Bangladesh.
-          </p>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-muted">
+            <Link href="/pricing" className="transition hover:text-deep">{t("pricing")}</Link>
+            <Link href="/about" className="transition hover:text-deep">{t("about")}</Link>
+            <Link href="/help" className="transition hover:text-deep">{t("help")}</Link>
+            <Link href="/privacy" className="transition hover:text-deep">{t("privacy")}</Link>
+            <Link href="/terms" className="transition hover:text-deep">{t("terms")}</Link>
+          </nav>
           <p className="font-bangla text-sm text-muted">
             ভাড়া খাতা · English / বাংলা
           </p>
