@@ -1,67 +1,69 @@
-# VaraKhata — database & login setup (when ready)
+# VaraKhata — database + real login চালু করা (5 মিনিট)
 
-Right now VaraKhata runs on localStorage so the broker flow can be tested.
-`prisma/schema.prisma` already models the real database. When Sir says go,
-these are the steps — about 30 minutes, all free tiers.
+Code ready. শুধু একটা free database account খুলে connection string বসালেই
+real login চালু হবে। তার আগে app demo mode-এ চলতে থাকবে — কিছু ভাঙবে না।
 
-## 1. Create the database (pick one)
+## Step 1 — Neon-এ free database খুলুন (2 মিনিট)
 
-**Neon (recommended — simple, generous free tier)**
-1. Sign up at neon.tech, create a project named `varakhata` (region: Singapore).
-2. Copy the **pooled** connection string → `DATABASE_URL`.
-3. Copy the **direct** connection string → `DIRECT_URL`.
+1. https://neon.tech → **Sign up** (GitHub/Google দিয়ে)
+2. **Create project** → নাম `varakhata`, region **Singapore (ap-southeast-1)**
+3. Project খুললেই **Connection string** দেখাবে। দুইটা লাগবে:
+   - **Pooled connection** (host-এ `-pooler` আছে) → এটা `DATABASE_URL`
+   - **Direct connection** (`-pooler` ছাড়া) → এটা `DIRECT_URL`
+   - Neon dashboard-এ connection string-এর পাশে "Pooled connection"
+     toggle আছে — on/off করে দুইটাই copy করুন।
 
-**Supabase (alternative)**
-1. Sign up at supabase.com, create project `varakhata` (region: Singapore).
-2. Project Settings → Database → connection strings:
-   pooled (port 6543) → `DATABASE_URL`, direct (port 5432) → `DIRECT_URL`.
+## Step 2 — Vercel-এ env বসান (1 মিনিট)
 
-## 2. Environment variables
+1. https://vercel.com → **varakhata** project → **Settings** →
+   **Environment Variables**
+2. এই 4টা যোগ করুন (Production + Preview + Development সব tick):
+   - `DATABASE_URL` = pooled string
+   - `DIRECT_URL` = direct string
+   - `AUTH_SECRET` = যেকোনো লম্বা random লেখা (terminal-এ
+     `openssl rand -base64 32` চালালে পাবেন)
+   - `AUTH_URL` = `https://varakhata.vercel.app`
+
+## Step 3 — Table বানান + নিজের admin account (2 মিনিট)
+
+নিজের computer-এ project folder-এ:
 
 ```bash
-cp .env.example .env.local
-# fill in DATABASE_URL, DIRECT_URL, and AUTH_SECRET (openssl rand -base64 32)
+cp .env.example .env.local   # DATABASE_URL / DIRECT_URL / AUTH_SECRET বসান
+npm install
+npm run db:push              # সব table তৈরি হবে
+SEED_ADMIN_PHONE=01XXXXXXXXX SEED_ADMIN_PASSWORD=আপনার-password npm run db:seed
 ```
 
-On Vercel: Project → Settings → Environment Variables — add the same keys
-(`AUTH_URL=https://varakhata.vercel.app` in production).
+Seed দিলে তৈরি হবে:
+- আপনার **Super Admin** account (উপরের phone + password দিয়ে login)
+- Demo broker `01700000000` / `demo1234` + Haji Villa sample building
 
-## 3. Install Prisma + Auth.js
+## Step 4 — Redeploy
 
-```bash
-npm install @prisma/client @auth/prisma-adapter next-auth@beta
-npm install -D prisma
-npx prisma migrate dev --name init
-npx prisma generate
+Vercel-এ **Deployments → ⋯ → Redeploy**, অথবা Jarvis-কে বললেই deploy
+করে দিবে। তারপর check করুন:
+
+```
+https://varakhata.vercel.app/api/health
+→ {"ok":true,"mode":"live","db":"connected"}
 ```
 
-The schema already includes the Auth.js tables (`Account`, `Session`,
-`VerificationToken`) and roles: `SUPER_ADMIN`, `BROKER`, `TENANT`.
+`mode: "demo"` দেখালে env বসেনি — Step 2 আবার দেখুন।
 
-## 4. Auth.js wiring (next coding phase)
+## তারপর যা হবে
 
-- `auth.ts` at project root: Prisma adapter + providers
-  (phone/email link first; Google optional via `AUTH_GOOGLE_ID/SECRET`).
-- `middleware.ts`: protect `/dashboard/*` (BROKER), `/admin/*`
-  (SUPER_ADMIN); `/join/[code]` stays public.
-- On first broker sign-in, create `Broker` + `Subscription`
-  (status `TRIAL`, `pricePerSeat = 5`).
-- Sir's own account gets `role = SUPER_ADMIN` (one SQL update or seed).
-
-## 5. Move the data layer
-
-`lib/store.tsx` shapes already mirror the Prisma models
-(Building → Floor → Room → Seat, Tenant, Bill, Payment, Complaint,
-Invite, Broker/Subscription). The migration phase replaces localStorage
-reads/writes with server actions / route handlers per broker, keeping the
-same UI. Invite codes move from local state to the `Invite` table, so a
-`/join/[code]` link works on the tenant's own phone.
+- `/login` দিয়ে real account: broker signup করলে Broker profile +
+  2 মাসের free trial subscription (seat প্রতি ৫ টাকা) auto তৈরি হবে
+  (`POST /api/register`)
+- Login-এ role থাকবে: `SUPER_ADMIN` / `BROKER` / `TENANT`
+- UI page গুলো একে একে local demo data থেকে server data-তে নেওয়া হবে
+  (`lib/server/broker.ts` ready আছে) — invite link তখন tenant-এর
+  নিজের phone-এও কাজ করবে
 
 ## Notes
 
-- Money is whole taka (`Int`) everywhere — no float rounding.
-- Bill uniqueness is enforced per tenant per month.
-- Seat ↔ tenant is one-to-one; leaving sets `Tenant.status = LEFT` and
-  frees the seat (advance adjusts the final month).
-- WhatsApp reminders stay wa.me links (free) until revenue justifies the
-  WhatsApp Business API.
+- টাকা সব জায়গায় whole taka (`Int`) — float rounding নেই
+- Bill unique প্রতি tenant + month; seat ↔ tenant one-to-one
+- Password bcrypt hash হয়ে থাকে, plain text কখনো না
+- `.env.local` কখনো GitHub-এ push করবেন না (gitignore-এ আছে)
