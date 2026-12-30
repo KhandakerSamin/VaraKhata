@@ -1,172 +1,411 @@
+"use client";
+
 import Link from "next/link";
-import Logo from "@/components/Logo";
+import { useMemo, useState } from "react";
+import {
+  BulkRemindModal,
+  PaymentModal,
+  ReceiptModal,
+  RemindButton,
+  StatusPill,
+  btnPrimary,
+} from "@/components/ui";
+import { AnnouncementComposer } from "@/components/Announcements";
+import { useLang } from "@/lib/i18n";
+import {
+  billPaid,
+  billStatus,
+  billTotal,
+  monthKey,
+  monthLabel,
+  seatLocation,
+  taka,
+  useStore,
+  type Bill,
+  type Payment,
+} from "@/lib/store";
 
-const nav = [
-  "Overview",
-  "Buildings",
-  "Tenants",
-  "Collections",
-  "Due list",
-  "Complaints",
-  "Reports",
-  "Settings",
-];
+export default function OverviewPage() {
+  const { state, setPaymentStatus, resolveComplaint, dismissOnboarding } =
+    useStore();
+  const month = monthKey();
+  const [payBill, setPayBill] = useState<Bill | null>(null);
+  const [bulkRemind, setBulkRemind] = useState(false);
+  const [receipt, setReceipt] = useState<Payment | null>(null);
+  const { t } = useLang();
 
-const stats = [
-  { label: "Collected this month", value: "৳2,55,000", note: "85 of 100 tenants" },
-  { label: "Still due", value: "15", note: "৳41,500 outstanding" },
-  { label: "Overdue", value: "3", note: "Past the 12 Jan deadline" },
-  { label: "Vacant seats", value: "4", note: "Across 2 buildings" },
-];
+  const bills = useMemo(
+    () => state.bills.filter((b) => b.month === month),
+    [state.bills, month],
+  );
+  const collected = bills.reduce((s, b) => s + billPaid(state, b.id), 0);
+  const expected = bills.reduce((s, b) => s + billTotal(b), 0);
+  const dueBills = bills.filter((b) => billStatus(state, b) !== "paid");
+  const overdue = bills.filter((b) => billStatus(state, b) === "overdue");
+  const vacant = state.seats.filter((s) => !s.tenantId);
+  const pending = state.payments.filter((p) => p.status === "pending");
+  const openComplaints = state.complaints.filter((c) => c.status === "open");
+  const pct = expected ? Math.round((collected / expected) * 100) : 0;
 
-const rows = [
-  { room: "Room 301", tenant: "Rakib Hasan", amount: "৳3,000", status: "Paid", pill: "bg-mist text-deep" },
-  { room: "Room 302", tenant: "Sakib Rahman", amount: "৳1,500 due", status: "Part paid", pill: "bg-[#F7ECD2] text-[#7A5A12]" },
-  { room: "Room 401", tenant: "Tanvir Ahmed", amount: "৳2,750", status: "Overdue", pill: "bg-[#FBE9E7] text-[#93302A]" },
-  { room: "Room 402", tenant: "Hasan Mahmud", amount: "৳2,750", status: "Paid", pill: "bg-mist text-deep" },
-  { room: "Room 501", tenant: "Ariful Islam", amount: "৳3,250", status: "Due", pill: "bg-[#F7ECD2] text-[#7A5A12]" },
-  { room: "Room 502", tenant: "Naimul Karim", amount: "৳3,250", status: "Paid", pill: "bg-mist text-deep" },
-];
+  const onboardingSteps = [
+    {
+      label: t("stepBuilding"),
+      done: state.buildings.length > 0,
+      href: "/dashboard/buildings",
+    },
+    {
+      label: t("stepRooms"),
+      done: state.rooms.length > 0 && state.seats.length > 0,
+      href: "/dashboard/buildings",
+    },
+    {
+      label: t("stepTenant"),
+      done: state.tenants.length > 0,
+      href: "/dashboard/tenants",
+    },
+    {
+      label: t("stepBills"),
+      done: bills.length > 0,
+      href: "/dashboard/collections",
+    },
+    {
+      label: t("stepInvite"),
+      done: state.invites.length > 0,
+      href: "/dashboard/tenants",
+    },
+  ];
+  const onboardingDone = onboardingSteps.filter((s) => s.done).length;
+  const onboardingComplete = onboardingDone === onboardingSteps.length;
 
-export default function DashboardPage() {
+  const stats = [
+    {
+      label: t("collectedMonth"),
+      value: taka(collected),
+      note: `${taka(expected)} ${t("ofExpected")}`,
+    },
+    {
+      label: t("stillDue"),
+      value: String(dueBills.length),
+      note: `${taka(expected - collected)} ${t("outstanding")}`,
+    },
+    {
+      label: t("overdue"),
+      value: String(overdue.length),
+      note: t("pastDeadline"),
+    },
+    {
+      label: t("vacantSeats"),
+      value: String(vacant.length),
+      note: `${state.seats.length} ${t("totalSeats")}`,
+    },
+  ];
+
   return (
-    <main className="min-h-screen bg-stone text-ink lg:grid lg:grid-cols-[260px_1fr]">
-      {/* Sidebar */}
-      <aside className="hidden border-r border-line bg-deep px-6 py-7 text-stone lg:flex lg:flex-col">
-        <Logo tone="light" markClassName="h-10 w-10" />
-        <p className="mt-3 text-sm leading-relaxed text-stone/65">
-          Broker workspace
-          <br />
-          Dattapara · 2 buildings
-        </p>
-
-        <nav className="mt-10 space-y-1 text-sm font-medium">
-          {nav.map((item, index) => (
-            <a
-              key={item}
-              href="#"
-              className={`block rounded-xl px-4 py-2.5 transition ${
-                index === 0
-                  ? "bg-white/10 text-stone"
-                  : "text-stone/65 hover:bg-white/5 hover:text-stone"
-              }`}
-            >
-              {item}
-            </a>
-          ))}
-        </nav>
-
-        <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
-          <p className="font-semibold">Free pilot</p>
-          <p className="mt-1 leading-relaxed text-stone/65">
-            100 active seats · ৳500/month after pilot
+    <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-jade">
+            {monthLabel(month)}
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-pine">
+            {t("collections")}
+          </h1>
+          <p className="mt-2 text-muted">
+            {state.buildings.map((b) => `${b.name}, ${b.area}`).join(" · ")}
           </p>
         </div>
-      </aside>
+        <Link href="/dashboard/collections" className={btnPrimary}>
+          {t("openCollections")}
+        </Link>
+      </div>
 
-      {/* Main column */}
-      <section className="min-w-0">
-        <header className="flex items-center justify-between border-b border-line bg-white px-5 py-4 sm:px-8">
-          <div className="lg:hidden">
-            <Logo markClassName="h-9 w-9" />
-          </div>
-          <div className="hidden lg:block">
-            <p className="text-sm font-medium text-muted">Overview</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden items-center overflow-hidden rounded-full border border-line bg-stone text-xs font-semibold sm:inline-flex">
-              <span className="bg-deep px-3 py-1.5 text-stone">English</span>
-              <span className="px-3 py-1.5 font-bangla text-muted">বাংলা</span>
-            </span>
-            <Link
-              href="/"
-              className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-deep transition hover:border-brass"
-            >
-              View site
-            </Link>
-          </div>
-        </header>
-
-        <div className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brass">
-                January 2027
-              </p>
-              <h1 className="mt-3 font-display text-4xl font-semibold tracking-[-0.02em] text-deep">
-                Collections
-              </h1>
-              <p className="mt-2 text-muted">
-                Deadline 12 January · sample data, visual shell only
+      {/* Onboarding checklist — shown until dismissed */}
+      {!state.onboardingDismissed && (
+        <section className="mt-8 overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="flex flex-wrap items-start justify-between gap-3 px-6 pt-6">
+            <div className="min-w-0">
+              <h2 className="font-display text-2xl font-semibold text-pine">
+                {t("onboardingTitle")}
+              </h2>
+              <p className="mt-1 text-sm text-muted">
+                {onboardingComplete
+                  ? `${t("doneWord")} · ${onboardingDone}/${onboardingSteps.length}`
+                  : t("onboardingNote")}
               </p>
             </div>
-            <button
-              type="button"
-              className="rounded-full bg-deep px-6 py-3 text-sm font-semibold text-stone transition hover:bg-[#123a36]"
-            >
-              Remind due tenants
-            </button>
-          </div>
-
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => (
-              <article
-                key={stat.label}
-                className="rounded-2xl border border-line bg-white p-5"
-              >
-                <p className="text-sm text-muted">{stat.label}</p>
-                <p className="mt-2 text-3xl font-bold tracking-tight text-deep">
-                  {stat.value}
-                </p>
-                <p className="mt-1.5 text-sm text-muted">{stat.note}</p>
-              </article>
-            ))}
-          </div>
-
-          <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-deep">
-                  Due list
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  Building A · all floors
-                </p>
-              </div>
-              <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-deep">
-                85% collected
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+                {onboardingDone}/{onboardingSteps.length}
               </span>
+              <button
+                type="button"
+                onClick={dismissOnboarding}
+                className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition hover:border-jade hover:text-pine"
+              >
+                {t("dismissChecklist")}
+              </button>
             </div>
-
-            <div className="divide-y divide-line">
-              {rows.map((row) => (
-                <div
-                  key={`${row.room}-${row.tenant}`}
-                  className="grid grid-cols-[1fr_auto] items-center gap-3 px-6 py-4 text-sm sm:grid-cols-[140px_1fr_130px_110px]"
+          </div>
+          <div className="px-6 pt-4">
+            <div
+              className="h-2.5 overflow-hidden rounded-full bg-mist"
+              role="progressbar"
+              aria-valuenow={onboardingDone}
+              aria-valuemin={0}
+              aria-valuemax={onboardingSteps.length}
+              aria-label={t("onboardingTitle")}
+            >
+              <div
+                className="h-full rounded-full bg-jade transition-all"
+                style={{
+                  width: `${(onboardingDone / onboardingSteps.length) * 100}%`,
+                }}
+              />
+            </div>
+          </div>
+          <ol className="divide-y divide-line px-2 py-2">
+            {onboardingSteps.map((step, i) => (
+              <li key={step.label}>
+                <Link
+                  href={step.href}
+                  className="flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm transition hover:bg-mist/60"
                 >
-                  <span className="font-semibold text-deep">{row.room}</span>
-                  <span className="hidden text-muted sm:block">
-                    {row.tenant}
-                  </span>
-                  <span className="hidden font-medium sm:block">
-                    {row.amount}
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      step.done
+                        ? "bg-jade text-white"
+                        : "border border-line bg-mist text-pine"
+                    }`}
+                  >
+                    {step.done ? "✓" : i + 1}
                   </span>
                   <span
-                    className={`justify-self-end rounded-full px-3 py-1 text-xs font-semibold ${row.pill}`}
+                    className={`min-w-0 flex-1 font-semibold ${
+                      step.done ? "text-muted line-through decoration-jade/60" : "text-pine"
+                    }`}
                   >
-                    {row.status}
+                    {step.label}
                   </span>
-                </div>
-              ))}
-            </div>
-          </div>
+                  {step.done ? (
+                    <span className="shrink-0 rounded-full bg-mist px-3 py-1 text-xs font-semibold text-jade">
+                      {t("doneWord")}
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className="shrink-0 font-semibold text-jade">
+                      →
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
-          <p className="mt-6 text-sm leading-relaxed text-muted">
-            Next step: authentication, database models and the building setup
-            flow. This page is intentionally static until that phase begins.
-          </p>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <article
+            key={stat.label}
+            className="rounded-2xl border border-line bg-white p-5"
+          >
+            <p className="text-sm text-muted">{stat.label}</p>
+            <p className="mt-2 text-3xl font-bold tracking-tight text-pine">
+              {stat.value}
+            </p>
+            <p className="mt-1.5 text-sm text-muted">{stat.note}</p>
+          </article>
+        ))}
+      </div>
+
+      {/* Collection progress */}
+      <div className="mt-6 rounded-3xl border border-line bg-white p-6">
+        <div className="flex items-center justify-between text-sm">
+          <p className="font-semibold text-pine">{t("monthProgress")}</p>
+          <span className="rounded-full bg-mist px-3 py-1 text-xs font-semibold text-pine">
+            {pct}% {t("collected")}
+          </span>
         </div>
-      </section>
-    </main>
+        <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone">
+          <div
+            className="h-full rounded-full bg-jade transition-all"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Pending TrxID approvals */}
+      {pending.length > 0 && (
+        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="font-display text-2xl font-semibold text-pine">
+              {t("waitingApproval")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {t("waitingApprovalNote")}
+            </p>
+          </div>
+          <div className="divide-y divide-line">
+            {pending.map((p) => {
+              const bill = state.bills.find((b) => b.id === p.billId);
+              const tenant =
+                bill && state.tenants.find((t) => t.id === bill.tenantId);
+              return (
+                <div
+                  key={p.id}
+                  className="flex flex-wrap items-center gap-3 px-6 py-4 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-pine">
+                      {tenant?.name} · {taka(p.amount)}
+                    </p>
+                    <p className="text-muted">
+                      {bill ? seatLocation(state, bill.seatId) : ""} ·{" "}
+                      {p.method === "bkash" ? "bKash" : p.method}
+                      {p.trxId ? ` · TrxID ${p.trxId}` : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPaymentStatus(p.id, "approved");
+                      setReceipt({ ...p, status: "approved" });
+                    }}
+                    className="rounded-full bg-jade px-4 py-2 text-sm font-semibold text-white transition hover:bg-pine"
+                  >
+                    {t("approve")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPaymentStatus(p.id, "rejected")}
+                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition hover:border-red-300 hover:text-red-700"
+                  >
+                    {t("reject")}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Due list */}
+      <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-5">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-pine">
+              {t("dueList")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {dueBills.length} {t("tenantsToCollect")}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {dueBills.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setBulkRemind(true)}
+                className="rounded-full border border-[#BFE6D2] bg-[#EAF7F0] px-4 py-2 text-sm font-semibold text-[#0B7558] transition hover:border-jade"
+              >
+                {t("remindAll")}
+              </button>
+            )}
+            <Link
+              href="/dashboard/collections"
+              className="text-sm font-semibold text-jade hover:text-pine"
+            >
+              {t("seeAllBills")}
+            </Link>
+          </div>
+        </div>
+        {dueBills.length === 0 ? (
+          <p className="px-6 py-10 text-center text-sm text-muted">
+            {t("everyonePaid")}
+          </p>
+        ) : (
+          <div className="divide-y divide-line">
+            {dueBills.slice(0, 10).map((bill) => {
+              const tenant = state.tenants.find((t) => t.id === bill.tenantId);
+              const due = billTotal(bill) - billPaid(state, bill.id);
+              return (
+                <div
+                  key={bill.id}
+                  className="flex flex-wrap items-center gap-3 px-6 py-4 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-pine">{tenant?.name}</p>
+                    <p className="truncate text-muted">
+                      {seatLocation(state, bill.seatId)} · {tenant?.phone}
+                    </p>
+                  </div>
+                  <span className="font-semibold text-pine">
+                    {taka(Math.max(due, 0))} {t("due")}
+                  </span>
+                  <StatusPill status={billStatus(state, bill)} />
+                  <RemindButton bill={bill} />
+                  <button
+                    type="button"
+                    onClick={() => setPayBill(bill)}
+                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade hover:text-jade"
+                  >
+                    {t("recordPayment")}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Complaints */}
+      {openComplaints.length > 0 && (
+        <div className="mt-6 overflow-hidden rounded-3xl border border-line bg-white">
+          <div className="border-b border-line px-6 py-5">
+            <h2 className="font-display text-2xl font-semibold text-pine">
+              {t("openComplaints")}
+            </h2>
+          </div>
+          <div className="divide-y divide-line">
+            {openComplaints.map((c) => {
+              const tenant = state.tenants.find((t) => t.id === c.tenantId);
+              return (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center gap-3 px-6 py-4 text-sm"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-ink">{c.text}</p>
+                    <p className="mt-0.5 text-muted">
+                      {tenant?.name} ·{" "}
+                      {tenant ? seatLocation(state, tenant.seatId) : ""} ·{" "}
+                      {c.date}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => resolveComplaint(c.id)}
+                    className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-pine transition hover:border-jade hover:text-jade"
+                  >
+                    {t("markResolved")}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <AnnouncementComposer />
+
+      {payBill && (
+        <PaymentModal bill={payBill} onClose={() => setPayBill(null)} />
+      )}
+      {bulkRemind && (
+        <BulkRemindModal bills={dueBills} onClose={() => setBulkRemind(false)} />
+      )}
+      {receipt && (
+        <ReceiptModal payment={receipt} onClose={() => setReceipt(null)} />
+      )}
+    </div>
   );
 }

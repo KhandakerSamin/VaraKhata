@@ -24,3 +24,20 @@ body {
 ::selection {
   background: rgba(94, 226, 176, 0.4);
 }
+
+/* Receipt printing: only the receipt card goes on paper. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receipt,
+  #receipt * {
+    visibility: visible;
+  }
+  #receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    border: none;
+  }
+}

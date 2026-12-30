@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Hind_Siliguri, Inter } from "next/font/google";
 import "./globals.css";
+import { LangProvider } from "@/lib/i18n";
+import { StoreProvider } from "@/lib/store";
+import { ServiceWorkerRegister } from "@/components/InstallPrompt";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -21,12 +24,61 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
+const siteUrl = "https://varakhata.vercel.app";
+const siteTitle = "VaraKhata — Rent management for brokers and landlords";
+const siteDescription =
+  "Buildings, rooms, seats and monthly rent collection in one calm workspace, built for university-area brokers in Bangladesh. ভাড়া খাতা — English / বাংলা।";
+
 export const metadata: Metadata = {
-  title: "VaraKhata — Rent management for brokers and landlords",
-  description:
-    "Buildings, rooms, seats and monthly rent collection in one calm workspace, built for university-area brokers in Bangladesh.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: siteTitle,
+    template: "%s · VaraKhata",
+  },
+  description: siteDescription,
+  keywords: [
+    "VaraKhata",
+    "ভাড়া খাতা",
+    "rent management",
+    "rent collection",
+    "broker software",
+    "landlord software",
+    "seat rent",
+    "mess rent",
+    "to-let",
+    "Bangladesh",
+    "bKash rent payment",
+  ],
   applicationName: "VaraKhata",
   manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: "/",
+    languages: {
+      "en-US": "/",
+      "bn-BD": "/",
+    },
+  },
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription,
+    url: siteUrl,
+    siteName: "VaraKhata",
+    type: "website",
+    locale: "en_US",
+    alternateLocale: ["bn_BD"],
+    images: [
+      {
+        url: "/icon.svg",
+        alt: "VaraKhata",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/icon.svg"],
+  },
   icons: {
     icon: "/icon.svg",
     apple: "/icon.svg",
@@ -47,7 +99,12 @@ export default function RootLayout({
       <body
         className={`${fraunces.variable} ${inter.variable} ${hindSiliguri.variable} font-sans antialiased`}
       >
-        {children}
+        <LangProvider>
+          <StoreProvider>
+            <ServiceWorkerRegister />
+            {children}
+          </StoreProvider>
+        </LangProvider>
       </body>
     </html>
   );

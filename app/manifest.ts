@@ -11,6 +11,29 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#F4F7F5",
     theme_color: "#0C2B26",
     lang: "en",
+    shortcuts: [
+      {
+        name: "Broker dashboard",
+        short_name: "Dashboard",
+        description: "Collections, due list and approvals",
+        url: "/dashboard",
+        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+      },
+      {
+        name: "Tenant portal",
+        short_name: "My bill",
+        description: "Your seat, bill and payment history",
+        url: "/tenant",
+        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+      },
+      {
+        name: "To-Let feed",
+        short_name: "To-Let",
+        description: "Find a vacant seat or room",
+        url: "/tolet",
+        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+      },
+    ],
     icons: [
       {
         src: "/icon.svg",

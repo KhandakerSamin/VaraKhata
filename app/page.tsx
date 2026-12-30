@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { LangToggle, useLang } from "@/lib/i18n";
 import Logo from "@/components/Logo";
+import InstallPrompt from "@/components/InstallPrompt";
 
 const features = [
   {
@@ -21,6 +25,18 @@ const features = [
   {
     title: "Reminders without the rounds",
     body: "No more room-to-room collection trips. Send a WhatsApp reminder to everyone still due, straight from the due list.",
+  },
+  {
+    title: "A portal for tenants too",
+    body: "Tenants see their own seat and bill, copy your bKash number, submit the TrxID, raise a problem and give leave notice — from their phone.",
+  },
+  {
+    title: "Reports owners understand",
+    body: "Month collection building-wise and floor-wise, a printable owner statement, and CSV export whenever you need your data out.",
+  },
+  {
+    title: "Vacancies that fill themselves",
+    body: "Vacant seats and seats freeing next month sit on one board, ready to share on WhatsApp — the first step toward a public To-Let feed.",
   },
   {
     title: "Notices, advances, complaints",
@@ -47,6 +63,7 @@ const steps = [
 ];
 
 export default function Home() {
+  const { t } = useLang();
   return (
     <main className="min-h-screen bg-stone text-ink">
       {/* Header */}
@@ -54,25 +71,34 @@ export default function Home() {
         <Logo />
         <nav className="hidden items-center gap-8 text-sm font-medium text-muted md:flex">
           <a href="#features" className="transition hover:text-deep">
-            Features
+            {t("features")}
           </a>
           <a href="#how" className="transition hover:text-deep">
-            How it works
+            {t("howItWorks")}
           </a>
           <a href="#pricing" className="transition hover:text-deep">
-            Pricing
+            {t("pricing")}
           </a>
+          <Link href="/tolet" className="transition hover:text-deep">
+            {t("tolet")}
+          </Link>
+          <Link href="/tenant" className="transition hover:text-deep">
+            {t("tenantPortal")}
+          </Link>
         </nav>
         <div className="flex items-center gap-3">
-          <span className="hidden items-center overflow-hidden rounded-full border border-line bg-white text-xs font-semibold sm:inline-flex">
-            <span className="bg-deep px-3 py-1.5 text-stone">English</span>
-            <span className="px-3 py-1.5 font-bangla text-muted">বাংলা</span>
-          </span>
+          <LangToggle />
+          <Link
+            href="/login"
+            className="text-sm font-semibold text-pine transition hover:text-jade"
+          >
+            {t("login")}
+          </Link>
           <Link
             href="/dashboard"
             className="rounded-full bg-deep px-5 py-2.5 text-sm font-semibold text-stone transition hover:bg-[#123a36]"
           >
-            Open dashboard
+            {t("openDashboard")}
           </Link>
         </div>
       </header>
@@ -100,6 +126,12 @@ export default function Home() {
                 className="rounded-full bg-deep px-7 py-3.5 text-sm font-semibold text-stone transition hover:bg-[#123a36]"
               >
                 See the dashboard
+              </Link>
+              <Link
+                href="/tenant"
+                className="rounded-full border border-line bg-white px-7 py-3.5 text-sm font-semibold text-deep transition hover:border-brass"
+              >
+                {t("tenantPortal")}
               </Link>
               <a
                 href="#pricing"
@@ -224,7 +256,7 @@ export default function Home() {
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_auto]">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-brass">
-                Pricing
+                {t("pricing")}
               </p>
               <h2 className="mt-4 font-display text-4xl font-semibold tracking-[-0.02em]">
                 ৳5 per seat, per month.
@@ -258,6 +290,7 @@ export default function Home() {
           </p>
         </div>
       </footer>
+          <InstallPrompt />
     </main>
   );
 }
