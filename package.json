@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.3",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/hind-siliguri": "^6.0.0",
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "next": "^15.1.0",

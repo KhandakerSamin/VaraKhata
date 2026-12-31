@@ -1,27 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Hind_Siliguri, Inter } from "next/font/google";
+// Self-hosted fonts (Fontsource) — next/font/google broke the Vercel
+// production build (loader TypeError), so fonts ship with the bundle.
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
+import "@fontsource/hind-siliguri/400.css";
+import "@fontsource/hind-siliguri/500.css";
+import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
 import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import { StoreProvider } from "@/lib/store";
 import { ServiceWorkerRegister } from "@/components/InstallPrompt";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  variable: "--font-hind-siliguri",
-  display: "swap",
-});
 
 const siteUrl = "https://varakhata.vercel.app";
 const siteTitle = "VaraKhata — Rent management for property managers and landlords";
@@ -96,7 +85,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${fraunces.variable} ${inter.variable} ${hindSiliguri.variable} font-sans antialiased`}
+        className="font-sans antialiased"
       >
         <a href="#main" className="skip-link">Skip to content · মূল অংশে যান</a>
         <LangProvider>

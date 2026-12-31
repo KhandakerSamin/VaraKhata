@@ -24,6 +24,9 @@
 --------------------------------------------------------------------------- */
 
 :root {
+  --font-fraunces: 'Fraunces Variable';
+  --font-inter: 'Inter Variable';
+  --font-hind-siliguri: 'Hind Siliguri';
   --pine: #0c2b26;
   --pine-deep: #081f1b;
   --jade: #0b7558;
