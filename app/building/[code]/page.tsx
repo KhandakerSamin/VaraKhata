@@ -5,6 +5,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import { Field, StatusPill, btnGhost, btnPrimary, inputCls } from "@/components/ui";
 import { LangToggle, useLang } from "@/lib/i18n";
+import { PushToggle } from "@/components/PushToggle";
 import {
   billPaid,
   billStatus,
@@ -309,6 +310,11 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                       placeholder="017…" inputMode="tel" autoComplete="tel"
                     />
                   </Field>
+                  {returnPhone.replace(/\D/g, "").length >= 11 && (returningTenant || liveBill?.found) && (
+                    <div className="mt-5 vk-panel border border-line p-5">
+                      <PushToggle who="resident" code={code} phone={returnPhone} />
+                    </div>
+                  )}
                   {returnPhone.replace(/\D/g, "").length >= 11 && !returningTenant && !liveBill?.found && (
                     <p className="mt-4 rounded-2xl bg-warnwash px-4 py-3 text-sm font-medium text-warnink">
                       {bn

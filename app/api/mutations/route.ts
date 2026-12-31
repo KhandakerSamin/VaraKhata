@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
  * listing.submit/moderate/verified, lead.create/stage/delete,
  * waitlist.add/delete, announcement.create/delete, expense.create/delete,
  * meter.apply, roommate.create, report.create/resolve, hold.create/status,
- * rent.increase.
+ * rent.increase, reminder.send (due-reminder push).
  * Auth-guarded and scoped to the signed-in manager.
  */
 export async function POST(req: Request) {

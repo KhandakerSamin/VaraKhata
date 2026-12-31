@@ -116,3 +116,40 @@ demo/local mode-এ চলবে — কিছু ভাঙবে না।
 - Bill unique প্রতি tenant + month; seat ↔ tenant one-to-one
 - Password bcrypt hash হয়ে থাকে, plain text কখনো না
 - `.env.local` কখনো GitHub-এ push করবেন না (gitignore-এ আছে)
+
+## Web push notification চালু করা (free, 2 মিনিট)
+
+Bill তৈরি, ভাড়া বাকি, ঘোষণা, নতুন বাসিন্দার আবেদন, পেমেন্ট approve —
+এগুলো ফোনে notification হিসেবে যাবে। কোনো paid service লাগবে না,
+browser-এর নিজের push (VAPID) — SMS/WhatsApp API-এর খরচ নেই।
+
+1. নিজের computer-এ project folder-এ key বানান (একবারই):
+   ```bash
+   npm run push:keys
+   ```
+   Public Key আর Private Key দেখাবে।
+2. Vercel → **Settings → Environment Variables**-এ যোগ করুন:
+   - `VAPID_PUBLIC_KEY` = public key
+   - `VAPID_PRIVATE_KEY` = private key (কারো সাথে share করবেন না)
+   - `VAPID_SUBJECT` = `mailto:আপনার-email`
+   - `CRON_SECRET` = যেকোনো লম্বা random লেখা (optional, due-reminder
+     cron-টা protect করে)
+3. Database-এ নতুন `PushSubscription` table আসবে — `npm run db:push`
+   আবার চালান (পুরনো data ভাঙবে না)।
+4. Redeploy করুন। তারপর:
+   - **Manager**: Dashboard → Settings → Notifications → চালু করুন
+   - **Resident**: building code page-এ নিজের মোবাইল নম্বর দিলে
+     "নোটিফিকেশন চালু করুন" button আসবে (login লাগবে না)
+   - Permission শুধু button চাপলেই চাইবে, নিজে নিজে না।
+5. Due reminder দুইভাবে যায়: manager Dashboard থেকে
+   **"বাকির reminder পাঠান"** চাপলে, আর auto — deadline-এর ২ দিন আগে,
+   ১ দিন আগে ও deadline-এর দিন সকাল ৯টায় (Vercel cron, `vercel.json`)।
+
+Notes:
+- Key না বসালে notification চুপচাপ বন্ধ থাকবে — app-এর বাকি সব
+  আগের মতোই চলবে, কিছু ভাঙবে না। Demo mode-এ opt-in ফোনেই সেভ থাকে।
+- **iPhone**: আগে Home Screen-এ app যোগ করতে হবে (Share → Add to
+  Home Screen), তারপর সেখান থেকে খুলে notification চালু করতে হবে।
+  Android Chrome-এ সরাসরি চলবে।
+- কেউ notification বন্ধ করে দিলে বা phone বদলালে পুরনো subscription
+  নিজে নিজেই মুছে যায়।

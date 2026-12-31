@@ -7,12 +7,13 @@ import { useStore } from "@/lib/store";
 
 /** Manager broadcast composer + recent announcements (dashboard overview). */
 export function AnnouncementComposer() {
-  const { state, addAnnouncement, deleteAnnouncement } = useStore();
+  const { state, addAnnouncement, deleteAnnouncement, sendDueReminder } = useStore();
   const { t } = useLang();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [buildingId, setBuildingId] = useState("all");
   const [sent, setSent] = useState(false);
+  const [reminded, setReminded] = useState(false);
 
   return (
     <section className="my-6 vk-card p-6">
@@ -72,6 +73,19 @@ export function AnnouncementComposer() {
           <button type="submit" className={btnPrimary}>
             {t("publishAnnouncement")}
           </button>
+          <button
+            type="button"
+            className="vk-btn vk-btn-ghost"
+            onClick={() => {
+              sendDueReminder(buildingId === "all" ? undefined : buildingId);
+              setReminded(true);
+            }}
+          >
+            🔔 {t("sendDueReminder")}
+          </button>
+          {reminded && (
+            <span className="text-sm font-medium text-jade">{t("dueReminderSent")}</span>
+          )}
           {sent && (
             <span className="text-sm font-medium text-jade">
               {t("announcementSent")}

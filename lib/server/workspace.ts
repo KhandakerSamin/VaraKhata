@@ -7,6 +7,8 @@ import {
   payStatusIn, roomModeIn, sleepIn, tenantStatusIn, utilityIn,
 } from "@/lib/api-shape";
 import { meterShare } from "@/lib/calc";
+import { dueReminderDaysLeft } from "@/lib/push";
+import { notifyBuildingResidents, notifyManager, notifyResidents } from "./push";
 
 /**
  * Live-mode data layer: every query is scoped to the signed-in manager's
@@ -216,6 +218,10 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
     }
     case "bills.generate": {
       for (const b of p.bills) await ownBuilding(brokerId, b.buildingId);
+      const existing = await db.bill.findMany({
+        where: { id: { in: p.bills.map((b: Any) => b.id) } }, select: { id: true },
+      });
+      const existingIds = new Set(existing.map((b: Any) => b.id));
       const res = await db.bill.createMany({
         data: p.bills.map((b: Any) => ({
           id: b.id, tenantId: b.tenantId, seatId: b.seatId, buildingId: b.buildingId,
@@ -223,6 +229,15 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
         })),
         skipDuplicates: true,
       });
+      // Push "bill ready" to residents whose bill is actually new.
+      const fresh = p.bills.filter((b: Any) => !existingIds.has(b.id));
+      for (const b of fresh) {
+        const building = await db.building.findUnique({ where: { id: b.buildingId } });
+        if (building) await notifyResidents([b.tenantId], "bill-generated", {
+          buildingName: building.name, code: building.joinCode, month: b.month,
+          amount: b.rent + b.utility, deadlineDay: building.deadlineDay,
+        });
+      }
       return { created: res.count };
     }
     case "bill.lateFees": {
@@ -257,9 +272,26 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
       const payment = await db.payment.findUnique({ where: { id: p.paymentId }, include: { bill: true } });
       if (!payment) throw new ApiError(404, "Payment not found.");
       await ownBuilding(brokerId, payment.bill.buildingId);
+      const wasPending = payment.status === "PENDING";
       await db.payment.update({
         where: { id: p.paymentId }, data: { status: payStatusIn(p.status) },
       });
+      if (wasPending && payStatusIn(p.status) === "APPROVED") {
+        const building = await db.building.findUnique({
+          where: { id: payment.bill.buildingId },
+        });
+        const approved = await db.payment.findMany({
+          where: { billId: payment.billId, status: "APPROVED" },
+        });
+        const paid = approved.reduce((sum: number, x: Any) => sum + x.amount, 0);
+        const total = payment.bill.rent + payment.bill.utility +
+          (payment.bill.lateFeeWaived ? 0 : payment.bill.lateFee);
+        if (building) await notifyResidents([payment.bill.tenantId], "payment-approved", {
+          buildingName: building.name, code: building.joinCode,
+          month: payment.bill.month, amount: payment.amount,
+          due: Math.max(0, total - paid),
+        });
+      }
       return { ok: true };
     }
     case "invite.create": {
@@ -413,7 +445,42 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
       await d.announcement.create({
         data: { id: p.id, brokerId, buildingId: p.buildingId ?? null, title: p.title, body: p.body },
       });
-      return { id: p.id };
+      const targets = p.buildingId
+        ? [await db.building.findUnique({ where: { id: p.buildingId } })]
+        : await db.building.findMany({ where: { brokerId } });
+      let notified = 0;
+      for (const building of targets.filter(Boolean)) {
+        const r = await notifyBuildingResidents([building.id], "announcement", {
+          buildingName: building.name, code: building.joinCode,
+          title: p.title, body: p.body,
+        });
+        notified += r.sent;
+      }
+      return { id: p.id, notified };
+    }
+    case "reminder.send": {
+      // Manager taps "send due reminder": push residents with due > 0
+      // this month (one building, or all of the manager's buildings).
+      if (p.buildingId) await ownBuilding(brokerId, p.buildingId);
+      const buildings = p.buildingId
+        ? [await db.building.findUnique({ where: { id: p.buildingId } })]
+        : await db.building.findMany({ where: { brokerId } });
+      const month = new Date().toISOString().slice(0, 7);
+      let residents = 0;
+      let notified = 0;
+      for (const building of buildings.filter(Boolean)) {
+        const due = await dueResidents(building.id, month);
+        residents += due.length;
+        for (const r of due) {
+          const res = await notifyResidents([r.tenantId], "due-reminder", {
+            buildingName: building.name, code: building.joinCode, month,
+            due: r.due,
+            daysLeft: Math.max(0, building.deadlineDay - new Date().getDate()),
+          });
+          notified += res.sent;
+        }
+      }
+      return { residents, notified };
     }
     case "announcement.delete": {
       await d.announcement.deleteMany({ where: { id: p.id, brokerId } });
@@ -575,6 +642,10 @@ export async function publicJoin(code: string, seatId: string, sub: Any) {
       name: sub.name, phone: sub.phone, fatherName: sub.fatherName,
       fatherPhone: sub.fatherPhone, bkash: sub.bkash ?? null, facebook: sub.facebook ?? null,
     },
+  });
+  await notifyManager(building.brokerId, "join-request", {
+    buildingName: building.name, code: building.joinCode,
+    residentName: sub.name, room: seat.room?.number,
   });
   return { result: "ok" as const };
 }
@@ -743,7 +814,7 @@ export async function publicAction(type: string, p: Any) {
 }
 
 /** Resident lookup shared by bill view, TrxID submit and complaints. */
-async function residentByCodePhone(code: string, phoneRaw: string) {
+export async function residentByCodePhone(code: string, phoneRaw: string) {
   const building = await db.building.findUnique({
     where: { joinCode: normalizeCode(code) }, include: { broker: true },
   });
@@ -860,4 +931,47 @@ export async function adminSetManagerStatus(brokerId: string, status: string) {
     }
   });
   return { ok: true, status: next.toLowerCase() };
+}
+
+
+/* --------------------------- push: due scan ------------------------------ */
+
+/** Residents of a building with due > 0 for a month. */
+async function dueResidents(buildingId: string, month: string) {
+  const bills = await db.bill.findMany({
+    where: { buildingId, month }, include: { payments: true },
+  });
+  return bills
+    .map((bill: Any) => {
+      const paid = bill.payments
+        .filter((x: Any) => x.status === "APPROVED")
+        .reduce((sum: number, x: Any) => sum + x.amount, 0);
+      const total = bill.rent + bill.utility + (bill.lateFeeWaived ? 0 : bill.lateFee);
+      return { tenantId: bill.tenantId as string, due: Math.max(0, total - paid) };
+    })
+    .filter((r: Any) => r.due > 0);
+}
+
+/**
+ * Automatic due reminders (daily cron): buildings whose deadline is
+ * 2 days / 1 day away, or today — push residents still due.
+ */
+export async function sendDueReminders(today = new Date()) {
+  const month = today.toISOString().slice(0, 7);
+  const buildings = await db.building.findMany();
+  let checked = 0;
+  let notified = 0;
+  for (const building of buildings) {
+    const daysLeft = dueReminderDaysLeft(building.deadlineDay, today);
+    if (daysLeft == null) continue;
+    checked++;
+    for (const r of await dueResidents(building.id, month)) {
+      const res = await notifyResidents([r.tenantId], "due-reminder", {
+        buildingName: building.name, code: building.joinCode, month,
+        due: r.due, daysLeft,
+      });
+      notified += res.sent;
+    }
+  }
+  return { buildings: checked, notified };
 }

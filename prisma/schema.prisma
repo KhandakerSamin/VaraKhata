@@ -157,6 +157,7 @@ model Broker {
   announcements Announcement[]
   holds        BookingHold[]
   hiddenFeed   HiddenFeedItem[]
+  pushSubs     PushSubscription[]
 }
 
 /// Per-seat pricing: monthly bill = activeSeats x pricePerSeat (BDT 5).
@@ -201,6 +202,7 @@ model Building {
   bills  Bill[]
   announcements Announcement[]
   expenses Expense[]
+  pushSubs PushSubscription[]
   meterReadings MeterReading[]
 
   @@index([brokerId])
@@ -276,6 +278,7 @@ model Tenant {
   seat       Seat?
   bills      Bill[]
   complaints Complaint[]
+  pushSubs   PushSubscription[]
 
   @@index([phone])
 }
@@ -548,4 +551,32 @@ model HiddenFeedItem {
   broker Broker @relation(fields: [brokerId], references: [id], onDelete: Cascade)
 
   @@unique([brokerId, feedItemId])
+}
+
+/// Web push subscription (free VAPID). Manager rows carry brokerId;
+/// resident rows carry tenantId + buildingId (subscribed via code+phone,
+/// no login). lang decides the notification language. Endpoint is the
+/// push-service URL — unique per browser/device; dead ones (404/410)
+/// are pruned on send.
+model PushSubscription {
+  id         String   @id @default(cuid())
+  endpoint   String   @unique
+  p256dh     String
+  auth       String
+  brokerId   String?
+  tenantId   String?
+  buildingId String?
+  phone      String? // resident phone used at subscribe time
+  lang       String   @default("bn") // bn | en
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  broker   Broker?   @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  tenant   Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  building Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+
+  @@index([brokerId])
+  @@index([tenantId])
+  @@index([buildingId])
 }

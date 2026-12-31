@@ -650,6 +650,7 @@ interface Store {
   deleteWaitlist: (id: string) => void;
   addAnnouncement: (a: Omit<Announcement, "id" | "date">) => void;
   deleteAnnouncement: (id: string) => void;
+  sendDueReminder: (buildingId?: string) => void;
   addExpense: (e: Omit<Expense, "id">) => void;
   deleteExpense: (id: string) => void;
   resetSample: () => void;
@@ -1234,6 +1235,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     sync("announcement.delete", { id }, snap);
   }, [sync]);
 
+  /** Push due-reminder to residents with due > 0 (live mode; demo no-op). */
+  const sendDueReminder = useCallback((buildingId?: string) => {
+    sync("reminder.send", { buildingId: buildingId ?? null }, stateRef.current);
+  }, [sync]);
+
   const addExpense: Store["addExpense"] = useCallback((e) => {
     const snap = stateRef.current;
     const expense: Expense = { ...e, id: uid() };
@@ -1424,7 +1430,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addComplaint,
       resolveComplaint,
       addLead, setLeadStage, deleteLead, submitListing, moderateListing,
-      addWaitlist, deleteWaitlist, addAnnouncement, deleteAnnouncement,
+      addWaitlist, deleteWaitlist, addAnnouncement, deleteAnnouncement, sendDueReminder,
       addExpense, deleteExpense,
       resetSample,
       updateProfile,
@@ -1445,7 +1451,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPaymentStatus, waiveLateFee, applyLateFees, addComplaint,
       resolveComplaint, addLead, setLeadStage, deleteLead, submitListing,
       moderateListing, addWaitlist, deleteWaitlist, addAnnouncement,
-      deleteAnnouncement, addExpense, deleteExpense, resetSample,
+      deleteAnnouncement, sendDueReminder, addExpense, deleteExpense, resetSample,
       updateProfile, importState, applyMeterReadings, addRoommate,
       reportListing, resolveReport, setListingVerified, createHold,
       setHoldStatus, dismissOnboarding, applyRentIncrease,

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Field, btnGhost, btnPrimary, inputCls } from "@/components/ui";
 import { useStore, type State } from "@/lib/store";
 import { LangToggle, useLang } from "@/lib/i18n";
+import { PushToggle } from "@/components/PushToggle";
 
 function Card({
   title,
@@ -123,6 +124,10 @@ export default function SettingsPage() {
             {saved ? t("profileSaved") : t("saveSettings")}
           </button>
         </div>
+
+        <Card title={t("pushTitle")}>
+          <PushToggle who="manager" />
+        </Card>
 
         <Card title={t("dataBackup")}>
           <p className="text-sm leading-relaxed text-muted">{t("backupNote")}</p>
