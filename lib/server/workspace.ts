@@ -106,7 +106,7 @@ async function ownSeat(brokerId: string, seatId: string) {
 
 const buildingData = (p: Any) => ({
   name: p.name, area: p.area, address: p.address ?? null,
-  advanceMonths: p.advanceMonths ?? 1, utilityMode: utilityIn(p.utilityMode ?? "separate"),
+  advanceMonths: p.advanceMonths ?? 1, utilityMode: utilityIn(p.utilityMode ?? "separate") as never,
   utilityAmount: p.utilityAmount ?? 0, meterRate: p.meterRate ?? 12,
   deadlineDay: p.deadlineDay ?? 12, lateFee: p.lateFee ?? 0,
   bkashNumber: p.bkashNumber ?? null, gender: p.gender ?? null,
@@ -133,7 +133,7 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
       const patch: Any = {};
       for (const k of ["name","area","address","advanceMonths","utilityAmount","meterRate","deadlineDay","lateFee","bkashNumber","gender","listingsVerified","rentIncreaseNote"])
         if (k in p.patch) patch[k] = p.patch[k] ?? null;
-      if (p.patch.utilityMode) patch.utilityMode = utilityIn(p.patch.utilityMode);
+      if (p.patch.utilityMode) patch.utilityMode = utilityIn(p.patch.utilityMode) as never;
       if (p.patch.joinCode) {
         const code = normalizeCode(p.patch.joinCode);
         const clash = await db.building.findFirst({ where: { joinCode: code, NOT: { id: p.id } } });
@@ -540,7 +540,7 @@ export async function applyMutation(broker: Any, type: string, p: Any): Promise<
         }
         await tx.building.update({
           where: { id: p.buildingId },
-          data: { utilityMode: "METER", meterRate: p.rate },
+          data: { utilityMode: "METER" as never, meterRate: p.rate },
         });
       });
       return { updated };
