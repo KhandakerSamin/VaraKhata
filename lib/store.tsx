@@ -23,6 +23,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -606,6 +607,8 @@ const STORAGE_KEY = "varakhata-state-v1";
 interface Store {
   state: State;
   ready: boolean;
+  /** "live" when DATABASE_URL is set and a manager session loaded the workspace from the API. */
+  mode: "demo" | "live";
   addBuilding: (b: Omit<Building, "id">) => string;
   updateBuilding: (id: string, patch: Partial<Building>) => void;
   addRoomsBulk: (input: {
@@ -669,8 +672,65 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(() => seedState());
   const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<"demo" | "live">("demo");
+  const [toast, setToast] = useState("");
+  const modeRef = useRef<"demo" | "live">("demo");
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  /**
+   * Live mode: the UI already applied the change optimistically; persist it
+   * via the API and roll back + toast if the server rejects it.
+   */
+  const sync = useCallback((type: string, payload: unknown, snapshot: State) => {
+    if (modeRef.current !== "live") return;
+    fetch("/api/mutations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, payload }),
+    })
+      .then(async (res) => {
+        if (res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Save failed");
+      })
+      .catch((e: Error) => {
+        setState(snapshot);
+        setToast(`Could not save: ${e.message} — change rolled back.`);
+        window.setTimeout(() => setToast(""), 5000);
+      });
+  }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
+        if (health?.mode === "live") {
+          const session = await fetch("/api/auth/session").then((r) => r.json()).catch(() => null);
+          if (session?.user?.id) {
+            const res = await fetch("/api/workspace");
+            if (res.ok && !cancelled) {
+              const { workspace } = await res.json();
+              const seed = seedState();
+              modeRef.current = "live";
+              setMode("live");
+              setState({
+                ...seed, ...workspace,
+                brokers: [], listings: seed.listings, leads: [], waitlist: [],
+                announcements: [], expenses: [], meterReadings: [],
+                roommates: seed.roommates, reports: [], holds: [],
+                hiddenFeedIds: [], onboardingDismissed: true,
+              });
+              setReady(true);
+              return;
+            }
+          }
+        }
+      } catch { /* fall through to demo */ }
+      if (!cancelled) loadDemo();
+    })();
+    function loadDemo() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -699,13 +759,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       /* corrupted storage falls back to seed */
     }
     setReady(true);
+    }
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (ready && modeRef.current === "demo")
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, ready]);
 
   const addBuilding = useCallback((b: Omit<Building, "id">) => {
+    const snap = stateRef.current;
     const id = uid();
     setState((s) => ({
       ...s,
@@ -714,18 +778,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         { ...b, id, joinCode: b.joinCode ? normalizeJoinCode(b.joinCode) : makeJoinCode(s.profile.name, s.buildings) },
       ],
     }));
+    sync("building.create", { ...b, id, joinCode: b.joinCode ? normalizeJoinCode(b.joinCode) : makeJoinCode(snap.profile.name, snap.buildings) }, snap);
     return id;
-  }, []);
+  }, [sync]);
 
   const updateBuilding = useCallback((id: string, patch: Partial<Building>) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       buildings: s.buildings.map((b) => (b.id === id ? { ...b, ...patch } : b)),
     }));
-  }, []);
+    sync("building.update", { id, patch }, snap);
+  }, [sync]);
 
   const addRoomsBulk: Store["addRoomsBulk"] = useCallback((input) => {
+    const snap = stateRef.current;
     let created = 0;
+    const syncFloor: { current: Floor | null } = { current: null };
+    const syncRooms: Room[] = [];
+    const syncSeats: Seat[] = [];
     setState((s) => {
       let floor = s.floors.find(
         (f) => f.buildingId === input.buildingId && f.number === input.floorNumber,
@@ -766,19 +837,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }
         created++;
       }
+      syncFloor.current = floor ?? null;
+      syncRooms.push(...rooms.slice(s.rooms.length));
+      syncSeats.push(...seats.slice(s.seats.length));
       return { ...s, floors, rooms, seats };
     });
+    if (syncRooms.length)
+      sync("rooms.bulk", { buildingId: input.buildingId, floor: syncFloor.current, rooms: syncRooms, seats: syncSeats }, snap);
     return created;
-  }, []);
+  }, [sync]);
 
   const updateSeatRent = useCallback((seatId: string, rent: number) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       seats: s.seats.map((x) => (x.id === seatId ? { ...x, rent, rentManual: true } : x)),
     }));
-  }, []);
+    sync("seat.rent", { seatId, rent }, snap);
+  }, [sync]);
 
   const addTenant: Store["addTenant"] = useCallback((t) => {
+    const snap = stateRef.current;
     const tenant: Tenant = { ...t, id: uid(), status: "active" };
     setState((s) => ({
       ...s,
@@ -787,9 +866,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         x.id === t.seatId ? { ...x, tenantId: tenant.id } : x,
       ),
     }));
-  }, []);
+    sync("resident.add", tenant, snap);
+  }, [sync]);
 
   const setTenantStatus = useCallback((tenantId: string, status: TenantStatus) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       tenants: s.tenants.map((t) => (t.id === tenantId ? { ...t, status } : t)),
@@ -800,10 +881,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             )
           : s.seats,
     }));
-  }, []);
+    sync("resident.status", { tenantId, status }, snap);
+  }, [sync]);
 
   const generateBills = useCallback((month: string) => {
+    const snap = stateRef.current;
     let created = 0;
+    const newBills: Bill[] = [];
     setState((s) => {
       const bills = [...s.bills];
       for (const tenant of s.tenants) {
@@ -813,7 +897,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const room = seat && s.rooms.find((r) => r.id === seat.roomId);
         const building = room && s.buildings.find((b) => b.id === room.buildingId);
         if (!seat || !room || !building) continue;
-        bills.push({
+        const bill: Bill = {
           id: uid(),
           tenantId: tenant.id,
           seatId: seat.id,
@@ -823,23 +907,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           utility: building.utilityMode === "separate" ? building.utilityAmount : 0,
           lateFee: 0,
           lateFeeWaived: false,
-        });
+        };
+        bills.push(bill);
+        newBills.push(bill);
         created++;
       }
       return { ...s, bills };
     });
+    if (newBills.length) sync("bills.generate", { bills: newBills }, snap);
     return created;
-  }, []);
+  }, [sync]);
 
   const recordPayment: Store["recordPayment"] = useCallback((p) => {
+    const snap = stateRef.current;
     const payment: Payment = {
       ...p,
       id: uid(),
       date: new Date().toISOString().slice(0, 10),
     };
     setState((s) => ({ ...s, payments: [...s.payments, payment] }));
+    // Resident/caretaker submissions in live mode go through the manager
+    // session; public TrxID submission is a later phase (see docs/SETUP.md).
+    sync("payment.record", payment, snap);
     return payment;
-  }, []);
+  }, [sync]);
 
   const createInvite: Store["createInvite"] = useCallback((seatId) => {
     const invite: Invite = {
@@ -852,8 +943,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       createdAt: new Date().toISOString().slice(0, 10),
     };
     setState((s) => ({ ...s, invites: [invite, ...s.invites] }));
+    sync("invite.create", invite, stateRef.current);
     return invite;
-  }, []);
+  }, [sync]);
 
   const submitInvite: Store["submitInvite"] = useCallback((code, submission) => {
     let ok = false;
@@ -898,6 +990,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const approveInvite = useCallback((inviteId: string) => {
+    const snap = stateRef.current;
+    const tenantId = uid();
+    const billId = uid();
     setState((s) => {
       const invite = s.invites.find((i) => i.id === inviteId);
       if (!invite || invite.status !== "submitted" || !invite.submission) return s;
@@ -907,7 +1002,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const building = room && s.buildings.find((b) => b.id === room.buildingId);
       if (!room || !building) return s;
       const tenant: Tenant = {
-        id: uid(),
+        id: tenantId,
         ...invite.submission,
         seatId: seat.id,
         moveIn: new Date().toISOString().slice(0, 10),
@@ -922,7 +1017,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         : [
             ...s.bills,
             {
-              id: uid(),
+              id: billId,
               tenantId: tenant.id,
               seatId: seat.id,
               buildingId: building.id,
@@ -946,16 +1041,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ),
       };
     });
-  }, []);
+    sync("invite.approve", { inviteId, tenantId, billId }, snap);
+  }, [sync]);
 
   const rejectInvite = useCallback((inviteId: string) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       invites: s.invites.map((i) =>
         i.id === inviteId ? { ...i, status: "rejected" as const } : i,
       ),
     }));
-  }, []);
+    sync("invite.reject", { inviteId }, snap);
+  }, [sync]);
 
   const setBrokerStatus = useCallback((brokerId: string, status: BrokerStatus) => {
     setState((s) => ({
@@ -966,6 +1064,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setPaymentStatus: Store["setPaymentStatus"] = useCallback(
     (paymentId, status) => {
+      const snap = stateRef.current;
       setState((s) => ({
         ...s,
         payments:
@@ -973,21 +1072,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             ? s.payments.filter((p) => p.id !== paymentId)
             : s.payments.map((p) => (p.id === paymentId ? { ...p, status } : p)),
       }));
+      sync("payment.status", { paymentId, status }, snap);
     },
-    [],
+    [sync],
   );
 
   const waiveLateFee = useCallback((billId: string) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       bills: s.bills.map((b) =>
         b.id === billId ? { ...b, lateFeeWaived: true } : b,
       ),
     }));
-  }, []);
+    sync("bill.waiveLateFee", { billId }, snap);
+  }, [sync]);
 
   const applyLateFees = useCallback((month: string) => {
+    const snap = stateRef.current;
     let applied = 0;
+    const updates: { billId: string; lateFee: number }[] = [];
     setState((s) => ({
       ...s,
       bills: s.bills.map((b) => {
@@ -1001,11 +1105,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         });
         if (fee <= 0) return b;
         applied++;
+        updates.push({ billId: b.id, lateFee: fee });
         return { ...b, lateFee: fee };
       }),
     }));
+    if (updates.length) sync("bill.lateFees", { updates }, snap);
     return applied;
-  }, []);
+  }, [sync]);
 
   const addComplaint = useCallback((tenantId: string, text: string) => {
     setState((s) => ({
@@ -1024,13 +1130,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resolveComplaint = useCallback((id: string) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       complaints: s.complaints.map((c) =>
         c.id === id ? { ...c, status: "resolved" } : c,
       ),
     }));
-  }, []);
+    sync("complaint.resolve", { id }, snap);
+  }, [sync]);
 
   const today = () => new Date().toISOString().slice(0, 10);
 
@@ -1103,8 +1211,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateProfile = useCallback((patch: Partial<BrokerProfile>) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, profile: { ...s.profile, ...patch } }));
-  }, []);
+    sync("profile.update", { patch }, snap);
+  }, [sync]);
 
   const importState: Store["importState"] = useCallback((next) => {
     const arrays = ["buildings","floors","rooms","seats","tenants","bills","payments"] as const;
@@ -1242,6 +1352,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       ready,
+      mode,
       addBuilding,
       updateBuilding,
       addRoomsBulk,
@@ -1272,7 +1383,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setBrokerStatus,
     }),
     [
-      state, ready, addBuilding, updateBuilding, addRoomsBulk, updateSeatRent,
+      state, ready, mode, addBuilding, updateBuilding, addRoomsBulk, updateSeatRent,
       addTenant, setTenantStatus, generateBills, recordPayment,
       setPaymentStatus, waiveLateFee, applyLateFees, addComplaint,
       resolveComplaint, addLead, setLeadStage, deleteLead, submitListing,
@@ -1286,7 +1397,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {toast && (
+        <div role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-2xl bg-danger px-4 py-3 text-center text-sm font-semibold text-white shadow-pop">
+          {toast}
+        </div>
+      )}
+    </Ctx.Provider>
+  );
 }
 
 export function useStore() {

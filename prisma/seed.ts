@@ -39,13 +39,13 @@ async function main() {
     where: { phone: demoPhone },
     update: {},
     create: {
-      name: "Demo Broker",
+      name: "Faisal Rahman",
       phone: demoPhone,
       role: "BROKER",
       passwordHash: demoHash,
       broker: {
         create: {
-          name: "Demo Broker",
+          name: "Faisal Rahman",
           phone: demoPhone,
           area: "Dattapara",
           status: "TRIAL",
@@ -78,6 +78,8 @@ async function main() {
       deadlineDay: 12,
       lateFee: 100,
       bkashNumber: demoPhone,
+      joinCode: "FAISAL01",
+      gender: "male",
     },
   });
 

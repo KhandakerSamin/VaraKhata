@@ -140,6 +140,11 @@ model Broker {
   name      String
   phone     String
   area      String?
+  // Manager profile/defaults (Settings page)
+  bkashNumber       String?
+  bankDetails       String?
+  defaultDeadlineDay Int @default(12)
+  defaultLateFee    Int @default(0)
   status    BrokerStatus @default(TRIAL)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
@@ -178,6 +183,10 @@ model Building {
   deadlineDay   Int         @default(12) // day of month rent is due by
   lateFee       Int         @default(0) // 0 disables
   bkashNumber   String?
+  joinCode      String?     @unique // resident entry code, e.g. FAISAL01
+  gender        String?     // male | female | any (To-Let feed)
+  listingsVerified Boolean  @default(false)
+  rentIncreaseNote String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -222,6 +231,7 @@ model Seat {
   roomId   String
   label    String // "A", "B", ... or "Whole room"
   rent     Int
+  rentManual Boolean @default(false) // hand-edited; bulk increases skip it
   tenantId String? @unique
 
   room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
@@ -265,6 +275,7 @@ model Invite {
   id         String       @id @default(cuid())
   code       String       @unique
   seatId     String
+  viaBuildingCode String? // building join code used, when via code entry
   status     InviteStatus @default(OPEN)
   // Submitted profile, copied to Tenant on broker approval.
   name        String?

@@ -51,15 +51,41 @@ https://varakhata.vercel.app/api/health
 
 `mode: "demo"` দেখালে env বসেনি — Step 2 আবার দেখুন।
 
-## তারপর যা হবে
+## তারপর যা হবে (env বসালেই, আর কোনো code change লাগবে না)
 
-- `/login` দিয়ে real account: broker signup করলে Broker profile +
+- `/login` দিয়ে real account: manager signup করলে Manager profile +
   2 মাসের free trial subscription (seat প্রতি ৫ টাকা) auto তৈরি হবে
-  (`POST /api/register`)
-- Login-এ role থাকবে: `SUPER_ADMIN` / `BROKER` / `TENANT`
-- UI page গুলো একে একে local demo data থেকে server data-তে নেওয়া হবে
-  (`lib/server/broker.ts` ready আছে) — invite link তখন tenant-এর
-  নিজের phone-এও কাজ করবে
+  (`POST /api/register`), তারপর Auth.js দিয়ে real login
+- Manager login করলেই dashboard database থেকে load হবে
+  (`GET /api/workspace`) — building, room/seat, resident, bill, payment,
+  complaint, join request সব server-এ; প্রতিটা change API দিয়ে save হবে
+  (`POST /api/mutations`), save fail হলে UI আগের অবস্থায় ফিরে toast দেখাবে
+- Building-এর join code (যেমন FAISAL01) database-এ unique থাকবে
+  (`Building.joinCode`) — resident যেকোনো phone থেকে code দিয়ে ঢুকে
+  খালি seat বেছে তথ্য দিতে পারবে, manager approve করবে; code + নিজের
+  phone number দিলে resident নিজের bill দেখতে পারবে, password লাগবে না
+  (public API-তে rate limit আছে)
+- Login-এ role থাকবে: `SUPER_ADMIN` / `BROKER` (Manager) / `TENANT`
+  (Resident — UI-তে এই শব্দগুলো দেখায় না, Manager/Resident-ই দেখায়)
+
+## Schema migration note
+
+`Building.joinCode` (unique), `Building.gender/listingsVerified/
+rentIncreaseNote`, `Seat.rentManual`, `Invite.viaBuildingCode` আর
+Manager profile field (`bkashNumber`, `bankDetails`, `defaultDeadlineDay`,
+`defaultLateFee`) এই phase-এ যোগ হয়েছে। নতুন database হলে
+`npm run db:push`-ই যথেষ্ট। আগে থেকে table থাকলে আবার `db:push`
+চালান — নতুন column গুলো nullable/default সহ আসবে, পুরনো data
+ভাঙবে না; তারপর প্রতিটা building-এর Settings থেকে join code বসিয়ে
+দিন (নতুন building-এ code auto তৈরি হয়)।
+
+## এখনো demo/local যা থাকবে
+
+To-Let feed-এর listing/lead/waitlist, announcement, expense, meter
+reading, roommate, hold/report — এগুলো এখনো browser-এর local data-তে
+চলে (database table হয়নি)। Resident-এর TrxID submit-ও manager session
+ছাড়া server-এ যায় না। মূল rent হিসাব (building/resident/bill/payment)
+পুরোপুরি database-এ।
 
 ## Notes
 

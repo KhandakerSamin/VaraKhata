@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { Field, StatusPill, btnGhost, btnPrimary, inputCls } from "@/components/ui";
@@ -26,7 +26,31 @@ import {
 export default function BuildingPage({ params }: { params: Promise<{ code: string }> }) {
   const { code: rawCode } = use(params);
   const code = normalizeJoinCode(decodeURIComponent(rawCode));
-  const { state, ready, submitBuildingJoin, addWaitlist } = useStore();
+  const { state: storeState, ready, submitBuildingJoin, addWaitlist } = useStore();
+  // Live mode: building/seats come from the public API (any phone, no login);
+  // demo mode uses the local store exactly as before.
+  const [liveData, setLiveData] = useState<null | {
+    building: (typeof storeState.buildings)[number];
+    floors: typeof storeState.floors; rooms: typeof storeState.rooms;
+    seats: typeof storeState.seats;
+  }>(null);
+  const [liveChecked, setLiveChecked] = useState(false);
+  useEffect(() => {
+    (async () => {
+      try {
+        const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
+        if (health?.mode === "live") {
+          const res = await fetch(`/api/public/building/${code}`);
+          if (res.ok) setLiveData(await res.json());
+        }
+      } catch { /* demo fallback */ }
+      setLiveChecked(true);
+    })();
+  }, [code]);
+  const state = liveData
+    ? { ...storeState, buildings: [liveData.building], floors: liveData.floors,
+        rooms: liveData.rooms, seats: liveData.seats, tenants: [], bills: [] }
+    : storeState;
   const { lang } = useLang();
   const bn = lang === "bn";
 
@@ -51,6 +75,21 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
     name: "", phone: "", fatherName: "", fatherPhone: "", bkash: "", facebook: "",
   });
   const [returnPhone, setReturnPhone] = useState("");
+  const [liveBill, setLiveBill] = useState<null | {
+    found: boolean; resident?: { name: string };
+    seat?: { room: string; label: string; rent: number } | null;
+    bill?: { month: string; total: number; due: number } | null;
+  }>(null);
+  useEffect(() => {
+    if (!liveData || returnPhone.replace(/\D/g, "").length < 11) { setLiveBill(null); return; }
+    const t = window.setTimeout(() => {
+      fetch("/api/public/bill-lookup", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, phone: returnPhone }),
+      }).then((r) => r.json()).then(setLiveBill).catch(() => setLiveBill(null));
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [liveData, returnPhone, code]);
   const [waitDone, setWaitDone] = useState(false);
 
   const activeFloor = floorId || floors[0]?.id || "";
@@ -95,6 +134,30 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
       return;
     }
     setBusy(true);
+    if (liveData) {
+      fetch(`/api/public/building/${code}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seatId,
+          submission: {
+            name: form.name.trim(), phone: form.phone.trim(),
+            fatherName: form.fatherName.trim(), fatherPhone: form.fatherPhone.trim(),
+            bkash: form.bkash.trim() || undefined,
+            facebook: form.facebook.trim() || undefined,
+          },
+        }),
+      }).then(async (res) => {
+        const d = await res.json().catch(() => ({}));
+        setBusy(false);
+        if (d.result === "ok") setDone(true);
+        else if (d.result === "seat-taken")
+          setError(bn ? "দুঃখিত, এই সিটটা এর মধ্যেই নেওয়া হয়ে গেছে। অন্য সিট বেছে নিন।" : "Sorry, this seat was just taken. Please choose another seat.");
+        else if (d.result === "duplicate-phone")
+          setError(bn ? "এই নম্বর দিয়ে আগেই তথ্য দেওয়া আছে। উপরে 'আমি আগেই থাকি' থেকে আপনার বিল দেখুন।" : "This phone number is already registered. Use “I already live here” above to see your bill.");
+        else setError(d.error || (bn ? "কোডটা ঠিক নেই" : "This building code is not valid"));
+      }).catch(() => { setBusy(false); setError(bn ? "নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন" : "Network problem, please try again"); });
+      return;
+    }
     window.setTimeout(() => {
       const result = submitBuildingJoin({
         buildingCode: code,
@@ -140,7 +203,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
       </header>
 
       <section className="mx-auto w-full max-w-3xl px-5 pb-16">
-        {!ready ? (
+        {!ready || !liveChecked ? (
           <div className="vk-card space-y-4 p-6" aria-busy="true">
             <div className="vk-skeleton h-8 w-2/3" />
             <div className="vk-skeleton h-4 w-1/2" />
@@ -207,12 +270,32 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                       placeholder="017…" inputMode="tel" autoComplete="tel"
                     />
                   </Field>
-                  {returnPhone.replace(/\D/g, "").length >= 11 && !returningTenant && (
+                  {returnPhone.replace(/\D/g, "").length >= 11 && !returningTenant && !liveBill?.found && (
                     <p className="mt-4 rounded-2xl bg-warnwash px-4 py-3 text-sm font-medium text-warnink">
                       {bn
                         ? "এই নম্বরে এই বিল্ডিংয়ে কোনো বাসিন্দা পাওয়া যায়নি। নম্বরটা দেখে আবার লিখুন, অথবা নতুন হিসেবে তথ্য দিন।"
                         : "No resident with this number in this building. Check the number, or join as a new resident."}
                     </p>
+                  )}
+                  {liveBill?.found && (
+                    <div className="mt-5 vk-panel border border-line p-5">
+                      <p className="vk-h-sub">{liveBill.resident?.name}</p>
+                      <p className="mt-0.5 text-sm text-muted">
+                        {building.name}{liveBill.seat ? ` · ${bn ? "রুম" : "Room"} ${liveBill.seat.room} · ${bn ? "সিট" : "Seat"} ${liveBill.seat.label}` : ""}
+                      </p>
+                      {liveBill.bill ? (
+                        <p className="mt-4 text-lg font-bold text-pine">
+                          {taka(liveBill.bill.due)}{" "}
+                          <span className="text-sm font-medium text-muted">
+                            {bn ? "বাকি" : "due"} · {bn ? "মোট" : "total"} {taka(liveBill.bill.total)} · {monthLabel(liveBill.bill.month)}
+                          </span>
+                        </p>
+                      ) : (
+                        <p className="mt-3 text-sm text-muted">
+                          {bn ? "এই মাসের বিল এখনো তৈরি হয়নি।" : "This month's bill is not generated yet."}
+                        </p>
+                      )}
+                    </div>
                   )}
                   {returningTenant && (
                     <div className="mt-5 vk-panel border border-line p-5">

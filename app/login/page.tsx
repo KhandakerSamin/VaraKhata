@@ -24,13 +24,48 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
     if (!identifier.trim() || password.length < 4) {
       setError(bn ? "মোবাইল/ইমেইল আর কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন" : "Enter your phone/email and a password of at least 4 characters");
       return;
     }
     setError("");
     setBusy(true);
+    try {
+      const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
+      if (health?.mode === "live") {
+        // Real account: signup creates the manager, then Auth.js sign-in.
+        if (tab === "signup") {
+          const reg = await fetch("/api/register", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: name.trim(), identifier: identifier.trim(), password, role: "BROKER" }),
+          });
+          if (!reg.ok) {
+            const d = await reg.json().catch(() => ({}));
+            throw new Error(d.error || "Could not create the account.");
+          }
+        }
+        const { csrfToken } = await fetch("/api/auth/csrf").then((r) => r.json());
+        const res = await fetch("/api/auth/callback/credentials", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({
+            csrfToken, identifier: identifier.trim(), password, callbackUrl: "/dashboard",
+          }),
+        });
+        const session = await fetch("/api/auth/session").then((r) => r.json()).catch(() => null);
+        if (!res.ok || !session?.user?.id)
+          throw new Error(bn ? "মোবাইল/ইমেইল বা পাসওয়ার্ড মেলেনি।" : "Phone/email or password did not match.");
+        saveSession({ role: session.user.role === "SUPER_ADMIN" ? "admin" : "broker", identifier: identifier.trim(), name: session.user.name ?? undefined, loginAt: new Date().toISOString() });
+        router.push(session.user.role === "SUPER_ADMIN" ? "/admin" : "/dashboard");
+        return;
+      }
+    } catch (e) {
+      setBusy(false);
+      setError(e instanceof Error ? e.message : "Login failed.");
+      return;
+    }
+    // Demo mode (no database yet): preview session, as before.
     window.setTimeout(() => {
       saveSession({ role: "broker", identifier: identifier.trim(), name: name.trim() || undefined, loginAt: new Date().toISOString() });
       router.push("/dashboard");
