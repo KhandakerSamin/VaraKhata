@@ -12,9 +12,10 @@ import {
 /**
  * VaraKhata local data layer.
  *
- * Everything lives in localStorage for now so the full broker flow can be
- * tested before database/auth. The shapes here mirror the planned database
- * models: Broker -> Building -> Floor -> Flat(optional) -> Room -> Seat.
+ * Demo mode: everything lives in localStorage. Live mode (DATABASE_URL set):
+ * manager workspace loads from /api/workspace and every change persists via
+ * /api/mutations; public feed writes go to /api/public/actions. Shapes
+ * mirror the database models: Manager -> Building -> Floor -> Room -> Seat.
  */
 
 import {
@@ -200,6 +201,7 @@ export type LeadStage = "interested" | "visited" | "booked";
 export interface Lead {
   id: string;
   listingTitle: string;
+  listingId?: string;
   seatId?: string;
   name: string;
   phone: string;
@@ -609,6 +611,8 @@ interface Store {
   ready: boolean;
   /** "live" when DATABASE_URL is set and a manager session loaded the workspace from the API. */
   mode: "demo" | "live";
+  /** True when the database is connected at all (public feed/actions go to the API). */
+  dbLive: boolean;
   addBuilding: (b: Omit<Building, "id">) => string;
   updateBuilding: (id: string, patch: Partial<Building>) => void;
   addRoomsBulk: (input: {
@@ -673,6 +677,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(() => seedState());
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<"demo" | "live">("demo");
+  const [dbLive, setDbLive] = useState(false);
+  const dbLiveRef = useRef(false);
   const [toast, setToast] = useState("");
   const modeRef = useRef<"demo" | "live">("demo");
   const stateRef = useRef(state);
@@ -701,12 +707,40 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
+  /** Public no-login writes (To-Let feed etc.) when DB is live but no manager session. */
+  const syncPublic = useCallback((type: string, payload: unknown, snapshot: State) => {
+    if (!dbLiveRef.current || modeRef.current === "live") return;
+    fetch("/api/public/actions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type, payload }),
+    })
+      .then(async (res) => {
+        if (res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Save failed");
+      })
+      .catch((e: Error) => {
+        setState(snapshot);
+        setToast(`Could not save: ${e.message} — change rolled back.`);
+        window.setTimeout(() => setToast(""), 5000);
+      });
+  }, []);
+
+  /** Manager mutation when signed in, public action otherwise (both no-op in demo). */
+  const syncAny = useCallback((type: string, payload: unknown, snapshot: State) => {
+    if (modeRef.current === "live") sync(type, payload, snapshot);
+    else syncPublic(type, payload, snapshot);
+  }, [sync, syncPublic]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
         if (health?.mode === "live") {
+          dbLiveRef.current = true;
+          if (!cancelled) setDbLive(true);
           const session = await fetch("/api/auth/session").then((r) => r.json()).catch(() => null);
           if (session?.user?.id) {
             const res = await fetch("/api/workspace");
@@ -717,10 +751,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               setMode("live");
               setState({
                 ...seed, ...workspace,
-                brokers: [], listings: seed.listings, leads: [], waitlist: [],
-                announcements: [], expenses: [], meterReadings: [],
-                roommates: seed.roommates, reports: [], holds: [],
-                hiddenFeedIds: [], onboardingDismissed: true,
+                brokers: [], onboardingDismissed: true,
               });
               setReady(true);
               return;
@@ -926,8 +957,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       date: new Date().toISOString().slice(0, 10),
     };
     setState((s) => ({ ...s, payments: [...s.payments, payment] }));
-    // Resident/caretaker submissions in live mode go through the manager
-    // session; public TrxID submission is a later phase (see docs/SETUP.md).
+    // Manager/caretaker-recorded payment. Residents submit TrxID publicly
+    // via /api/public/trxid (building code + phone) — see building page.
     sync("payment.record", payment, snap);
     return payment;
   }, [sync]);
@@ -1114,20 +1145,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [sync]);
 
   const addComplaint = useCallback((tenantId: string, text: string) => {
-    setState((s) => ({
-      ...s,
-      complaints: [
-        {
-          id: uid(),
-          tenantId,
-          text,
-          status: "open",
-          date: new Date().toISOString().slice(0, 10),
-        },
-        ...s.complaints,
-      ],
-    }));
-  }, []);
+    const snap = stateRef.current;
+    const complaint: Complaint = {
+      id: uid(), tenantId, text, status: "open",
+      date: new Date().toISOString().slice(0, 10),
+    };
+    setState((s) => ({ ...s, complaints: [complaint, ...s.complaints] }));
+    sync("complaint.create", complaint, snap);
+  }, [sync]);
 
   const resolveComplaint = useCallback((id: string) => {
     const snap = stateRef.current;
@@ -1143,72 +1168,84 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const today = () => new Date().toISOString().slice(0, 10);
 
   const addLead: Store["addLead"] = useCallback((l) => {
-    setState((s) => ({
-      ...s,
-      leads: [{ ...l, id: uid(), stage: "interested", date: today() }, ...s.leads],
-    }));
-  }, []);
+    const snap = stateRef.current;
+    const lead: Lead = { ...l, id: uid(), stage: "interested", date: today() };
+    setState((s) => ({ ...s, leads: [lead, ...s.leads] }));
+    syncAny("lead.create", lead, snap);
+  }, [syncAny]);
 
   const setLeadStage = useCallback((leadId: string, stage: LeadStage) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       leads: s.leads.map((l) => (l.id === leadId ? { ...l, stage } : l)),
     }));
-  }, []);
+    sync("lead.stage", { leadId, stage }, snap);
+  }, [sync]);
 
   const deleteLead = useCallback((leadId: string) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, leads: s.leads.filter((l) => l.id !== leadId) }));
-  }, []);
+    sync("lead.delete", { leadId }, snap);
+  }, [sync]);
 
   const submitListing: Store["submitListing"] = useCallback((l) => {
-    setState((s) => ({
-      ...s,
-      listings: [
-        { ...l, id: uid(), status: "pending", createdAt: today() },
-        ...s.listings,
-      ],
-    }));
-  }, []);
+    const snap = stateRef.current;
+    const listing: Listing = { ...l, id: uid(), status: "pending", createdAt: today() };
+    setState((s) => ({ ...s, listings: [listing, ...s.listings] }));
+    syncAny("listing.submit", listing, snap);
+  }, [syncAny]);
 
   const moderateListing: Store["moderateListing"] = useCallback((listingId, status) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       listings: s.listings.map((l) => (l.id === listingId ? { ...l, status } : l)),
     }));
-  }, []);
+    sync("listing.moderate", { listingId, status }, snap);
+  }, [sync]);
 
   const addWaitlist: Store["addWaitlist"] = useCallback((w) => {
-    setState((s) => ({
-      ...s,
-      waitlist: [{ ...w, id: uid(), date: today() }, ...s.waitlist],
-    }));
-  }, []);
+    const snap = stateRef.current;
+    const entry: WaitlistEntry = { ...w, id: uid(), date: today() };
+    setState((s) => ({ ...s, waitlist: [entry, ...s.waitlist] }));
+    syncAny("waitlist.add", entry, snap);
+  }, [syncAny]);
 
   const deleteWaitlist = useCallback((id: string) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, waitlist: s.waitlist.filter((w) => w.id !== id) }));
-  }, []);
+    sync("waitlist.delete", { id }, snap);
+  }, [sync]);
 
   const addAnnouncement: Store["addAnnouncement"] = useCallback((a) => {
-    setState((s) => ({
-      ...s,
-      announcements: [{ ...a, id: uid(), date: today() }, ...s.announcements],
-    }));
-  }, []);
+    const snap = stateRef.current;
+    const announcement: Announcement = { ...a, id: uid(), date: today() };
+    setState((s) => ({ ...s, announcements: [announcement, ...s.announcements] }));
+    sync("announcement.create", announcement, snap);
+  }, [sync]);
 
   const deleteAnnouncement = useCallback((id: string) => {
+    const snap = stateRef.current;
     setState((s) => ({
       ...s,
       announcements: s.announcements.filter((a) => a.id !== id),
     }));
-  }, []);
+    sync("announcement.delete", { id }, snap);
+  }, [sync]);
 
   const addExpense: Store["addExpense"] = useCallback((e) => {
-    setState((s) => ({ ...s, expenses: [{ ...e, id: uid() }, ...s.expenses] }));
-  }, []);
+    const snap = stateRef.current;
+    const expense: Expense = { ...e, id: uid() };
+    setState((s) => ({ ...s, expenses: [expense, ...s.expenses] }));
+    sync("expense.create", expense, snap);
+  }, [sync]);
 
   const deleteExpense = useCallback((id: string) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, expenses: s.expenses.filter((e) => e.id !== id) }));
-  }, []);
+    sync("expense.delete", { id }, snap);
+  }, [sync]);
 
   const updateProfile = useCallback((patch: Partial<BrokerProfile>) => {
     const snap = stateRef.current;
@@ -1226,6 +1263,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const applyRentIncrease: Store["applyRentIncrease"] = useCallback((input) => {
+    const snap = stateRef.current;
     let changed = 0;
     setState((s) => {
       const rooms = s.rooms.map((room) => {
@@ -1251,8 +1289,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       );
       return { ...s, rooms, seats, buildings };
     });
+    sync("rent.increase", {
+      ...input,
+      note: `Rent increased ${input.mode === "percent" ? input.value + "%" : "by " + taka(input.value)} from ${monthLabel(input.effectiveMonth)}`,
+    }, snap);
     return changed;
-  }, []);
+  }, [sync]);
 
   const applyMeterReadings: Store["applyMeterReadings"] = useCallback((input) => {
     const s = state;
@@ -1286,23 +1328,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ],
       buildings: s.buildings.map((b) => b.id === input.buildingId ? { ...b, utilityMode: "meter" as const, meterRate: input.rate } : b),
     });
+    sync("meter.apply", { ...input, readings }, s);
     return updated;
-  }, [state]);
+  }, [state, sync]);
 
   const addRoommate: Store["addRoommate"] = useCallback((r) => {
+    const snap = stateRef.current;
     const profile: RoommateProfile = { ...r, id: uid(), date: new Date().toISOString().slice(0, 10) };
     setState((s) => ({ ...s, roommates: [profile, ...s.roommates] }));
+    syncAny("roommate.create", profile, snap);
     return profile;
-  }, []);
+  }, [syncAny]);
 
   const reportListing: Store["reportListing"] = useCallback((r) => {
+    const snap = stateRef.current;
+    const report: ListingReport = { ...r, id: uid(), status: "open", date: new Date().toISOString().slice(0, 10) };
     setState((s) => {
       if (s.reports.some((x) => x.feedItemId === r.feedItemId && x.status === "open" && x.reporterPhone && x.reporterPhone === r.reporterPhone)) return s;
-      return { ...s, reports: [{ ...r, id: uid(), status: "open" as const, date: new Date().toISOString().slice(0, 10) }, ...s.reports] };
+      return { ...s, reports: [report, ...s.reports] };
     });
-  }, []);
+    syncAny("report.create", report, snap);
+  }, [syncAny]);
 
   const resolveReport: Store["resolveReport"] = useCallback((reportId, action) => {
+    const snap = stateRef.current;
     setState((s) => {
       const report = s.reports.find((r) => r.id === reportId);
       if (!report) return s;
@@ -1316,31 +1365,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ? [...s.hiddenFeedIds, report.feedItemId] : s.hiddenFeedIds,
       };
     });
-  }, []);
+    sync("report.resolve", { reportId, action }, snap);
+  }, [sync]);
 
   const setListingVerified = useCallback((listingId: string, verified: boolean) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, listings: s.listings.map((l) => l.id === listingId ? { ...l, verified } : l) }));
-  }, []);
+    sync("listing.verified", { listingId, verified }, snap);
+  }, [sync]);
 
   const createHold: Store["createHold"] = useCallback((h) => {
+    const snap = stateRef.current;
     const now0 = new Date();
     let ok = !state.holds.some((x) => x.feedItemId === h.feedItemId && x.status === "active" && new Date(x.expiresAt) > now0);
+    const hold: BookingHold = {
+      ...h, id: uid(), status: "active",
+      createdAt: now0.toISOString(),
+      expiresAt: new Date(now0.getTime() + 48 * 3600 * 1000).toISOString(),
+    };
     setState((s) => {
       const now = new Date();
       if (s.holds.some((x) => x.feedItemId === h.feedItemId && x.status === "active" && new Date(x.expiresAt) > now)) return s;
-      const hold: BookingHold = {
-        ...h, id: uid(), status: "active",
-        createdAt: now.toISOString(),
-        expiresAt: new Date(now.getTime() + 48 * 3600 * 1000).toISOString(),
-      };
       return { ...s, holds: [hold, ...s.holds] };
     });
+    if (ok) syncAny("hold.create", hold, snap);
     return ok;
-  }, [state]);
+  }, [state, syncAny]);
 
   const setHoldStatus = useCallback((holdId: string, status: HoldStatus) => {
+    const snap = stateRef.current;
     setState((s) => ({ ...s, holds: s.holds.map((h) => h.id === holdId ? { ...h, status } : h) }));
-  }, []);
+    sync("hold.status", { holdId, status }, snap);
+  }, [sync]);
 
   const dismissOnboarding = useCallback(() => {
     setState((s) => ({ ...s, onboardingDismissed: true }));
@@ -1353,6 +1409,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       ready,
       mode,
+      dbLive,
       addBuilding,
       updateBuilding,
       addRoomsBulk,
@@ -1383,7 +1440,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setBrokerStatus,
     }),
     [
-      state, ready, mode, addBuilding, updateBuilding, addRoomsBulk, updateSeatRent,
+      state, ready, mode, dbLive, addBuilding, updateBuilding, addRoomsBulk, updateSeatRent,
       addTenant, setTenantStatus, generateBills, recordPayment,
       setPaymentStatus, waiveLateFee, applyLateFees, addComplaint,
       resolveComplaint, addLead, setLeadStage, deleteLead, submitListing,

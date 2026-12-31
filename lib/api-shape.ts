@@ -174,3 +174,180 @@ export function rateLimit(
   cur.count++;
   return true;
 }
+
+/* ---------------- feed / operations mapping (live coverage) --------------- */
+
+export const listingStatusOut = (s: string) =>
+  s.toLowerCase() as "published" | "pending" | "rejected" | "hidden";
+export const listingStatusIn = (s: string) => s.toUpperCase();
+export const listingTypeOut = (s: string) => (s === "ROOM" ? "room" : "seat") as "seat" | "room";
+export const listingTypeIn = (s: string) => (s === "room" ? "ROOM" : "SEAT");
+export const genderOut = (s: string) =>
+  (s === "MALE" ? "male" : s === "FEMALE" ? "female" : "any") as "male" | "female" | "any";
+export const genderIn = (s: string) => (s === "male" ? "MALE" : s === "female" ? "FEMALE" : "ANY");
+export const leadStageOut = (s: string) => s.toLowerCase() as "interested" | "visited" | "booked";
+export const leadStageIn = (s: string) => s.toUpperCase();
+export const expenseCatOut = (s: string) => s.toLowerCase() as
+  "repair" | "cleaning" | "electricity" | "water" | "other";
+export const expenseCatIn = (s: string) => s.toUpperCase();
+export const sleepOut = (s: string) => s.toLowerCase() as "early" | "late" | "flexible";
+export const sleepIn = (s: string) => s.toUpperCase();
+export const holdStatusOut = (s: string, expiresAt?: DbDate) => {
+  const st = s.toLowerCase() as "active" | "confirmed" | "released" | "expired";
+  if (st === "active" && expiresAt && new Date(expiresAt as string) <= new Date()) return "expired" as const;
+  return st;
+};
+export const holdStatusIn = (s: string) => s.toUpperCase();
+export const reportStatusOut = (s: string) => s.toLowerCase() as "open" | "dismissed" | "hidden";
+export const brokerStatusOut = (s: string) => s.toLowerCase() as "trial" | "active" | "suspended";
+export const brokerStatusIn = (s: string) => s.toUpperCase();
+
+export const mapListing = (l: Row) => ({
+  id: l.id, status: listingStatusOut(l.status), verified: l.verified || undefined,
+  posterName: l.posterName, phone: l.phone, area: l.area,
+  type: listingTypeOut(l.type), gender: genderOut(l.gender),
+  rent: l.rent, utility: l.utility, advanceMonths: l.advanceMonths,
+  availableDate: isoDate(l.availableDate), details: l.details ?? undefined,
+  createdAt: isoDate(l.createdAt),
+});
+export const mapLead = (l: Row) => ({
+  id: l.id, listingTitle: l.listingTitle, seatId: l.seatId ?? undefined,
+  name: l.name, phone: l.phone, stage: leadStageOut(l.stage), date: isoDate(l.createdAt),
+});
+export const mapWaitlist = (w: Row) => ({
+  id: w.id, name: w.name, phone: w.phone, area: w.area, budget: w.budget,
+  type: listingTypeOut(w.type), gender: genderOut(w.gender), date: isoDate(w.createdAt),
+});
+export const mapAnnouncement = (a: Row) => ({
+  id: a.id, title: a.title, body: a.body,
+  buildingId: a.buildingId ?? undefined, date: isoDate(a.createdAt),
+});
+export const mapExpense = (e: Row) => ({
+  id: e.id, buildingId: e.buildingId, category: expenseCatOut(e.category),
+  amount: e.amount, date: isoDate(e.date), note: e.note ?? undefined,
+});
+export const mapMeterReading = (m: Row) => ({
+  id: m.id, buildingId: m.buildingId, roomId: m.roomId, month: m.month,
+  units: m.units, rate: m.rate, amount: m.amount, date: isoDate(m.date),
+});
+export const mapRoommate = (r: Row) => ({
+  id: r.id, name: r.name, phone: r.phone, batch: r.batch ?? "",
+  department: r.department ?? "", budget: r.budget, area: r.area,
+  smoking: !!r.smoking, sleep: sleepOut(r.sleep), gender: genderOut(r.gender),
+  date: isoDate(r.createdAt), sample: r.sample || undefined,
+});
+export const mapReport = (r: Row) => ({
+  id: r.id, feedItemId: r.feedItemId, listingId: r.listingId ?? undefined,
+  seatId: r.seatId ?? undefined, title: r.title, reason: r.reason,
+  reporterName: r.reporterName ?? undefined, reporterPhone: r.reporterPhone ?? undefined,
+  status: reportStatusOut(r.status), date: isoDate(r.createdAt),
+});
+export const mapHold = (h: Row) => ({
+  id: h.id, feedItemId: h.feedItemId, listingId: h.listingId ?? undefined,
+  seatId: h.seatId ?? undefined, title: h.title, name: h.name, phone: h.phone,
+  tokenAmount: h.tokenAmount, status: holdStatusOut(h.status, h.expiresAt),
+  createdAt: typeof h.createdAt === "string" ? h.createdAt : h.createdAt?.toISOString?.() ?? "",
+  expiresAt: typeof h.expiresAt === "string" ? h.expiresAt : h.expiresAt?.toISOString?.() ?? "",
+});
+
+/** Extend a mapped core workspace with feed/operations collections. */
+export function mapWorkspaceExtras(input: {
+  listings?: Row[]; leads?: Row[]; waitlist?: Row[]; announcements?: Row[];
+  expenses?: Row[]; meterReadings?: Row[]; roommates?: Row[]; reports?: Row[];
+  holds?: Row[]; hiddenFeedIds?: string[];
+}) {
+  return {
+    listings: (input.listings ?? []).map(mapListing),
+    leads: (input.leads ?? []).map(mapLead),
+    waitlist: (input.waitlist ?? []).map(mapWaitlist),
+    announcements: (input.announcements ?? []).map(mapAnnouncement),
+    expenses: (input.expenses ?? []).map(mapExpense),
+    meterReadings: (input.meterReadings ?? []).map(mapMeterReading),
+    roommates: (input.roommates ?? []).map(mapRoommate),
+    reports: (input.reports ?? []).map(mapReport),
+    holds: (input.holds ?? []).map(mapHold),
+    hiddenFeedIds: input.hiddenFeedIds ?? [],
+  };
+}
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+export const monthNameLabel = (d: Date) => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+
+/**
+ * Public To-Let feed items from DB rows — mirrors lib/feed.ts feedItems()
+ * for the server (no resident identities; freeing seats only say next month).
+ */
+export function mapPublicFeed(input: {
+  buildings: Row[]; rooms: Row[]; seats: Row[]; tenants: Row[];
+  listings: Row[]; holds: Row[]; hiddenFeedIds?: string[]; now?: Date;
+}) {
+  const now = input.now ?? new Date();
+  const held = new Set(input.holds
+    .filter((h) => h.status === "ACTIVE" && new Date(h.expiresAt) > now)
+    .map((h) => h.feedItemId));
+  const hidden = new Set(input.hiddenFeedIds ?? []);
+  const tenantById = new Map(input.tenants.map((t) => [t.id, t]));
+  const roomById = new Map(input.rooms.map((r) => [r.id, r]));
+  const buildingById = new Map(input.buildings.map((b) => [b.id, b]));
+  const nextMonth = monthNameLabel(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+  const items: Row[] = [];
+
+  for (const seat of input.seats) {
+    const tenant = seat.tenantId ? tenantById.get(seat.tenantId) : undefined;
+    const freeing = tenant?.status === "NOTICE";
+    if (seat.tenantId && !freeing) continue;
+    const room = roomById.get(seat.roomId);
+    const building = room && buildingById.get(room.buildingId);
+    if (!room || !building) continue;
+    const seatPart = room.mode === "SEAT" ? ` · Seat ${seat.label}` : "";
+    const flatPart = room.flat ? ` · ${room.flat}` : "";
+    items.push({
+      id: `seat-${seat.id}`, source: "seat", seatId: seat.id, buildingId: building.id,
+      verified: !!building.listingsVerified, held: held.has(`seat-${seat.id}`),
+      utilityMeter: building.utilityMode === "METER",
+      title: `${building.name} · Room ${room.number}${flatPart}${seatPart}`,
+      area: building.area, type: room.mode === "WHOLE" ? "room" : "seat",
+      gender: genderOut(building.gender ?? "ANY"), rent: seat.rent,
+      utility: building.utilityMode === "SEPARATE" ? building.utilityAmount : 0,
+      advanceMonths: building.advanceMonths,
+      availableLabel: freeing ? nextMonth : "Now", availableNow: !freeing,
+      contactName: building.name, contactPhone: building.bkashNumber ?? "",
+    });
+  }
+  for (const l of input.listings) {
+    if (l.status !== "PUBLISHED") continue;
+    const avail = new Date(l.availableDate);
+    const availableNow = avail <= now;
+    items.push({
+      id: `listing-${l.id}`, source: "listing", listingId: l.id,
+      verified: !!l.verified, held: held.has(`listing-${l.id}`), utilityMeter: false,
+      title: `${l.type === "SEAT" ? "Seat" : "Room"} in ${l.area}`,
+      area: l.area, type: listingTypeOut(l.type), gender: genderOut(l.gender),
+      rent: l.rent, utility: l.utility, advanceMonths: l.advanceMonths,
+      availableLabel: availableNow ? "Now" : avail.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+      availableNow, contactName: l.posterName, contactPhone: l.phone,
+      details: l.details ?? undefined,
+    });
+  }
+  return items.filter((i) => !hidden.has(i.id))
+    .sort((a, b) => Number(b.availableNow) - Number(a.availableNow) || a.rent - b.rent);
+}
+
+/** Super Admin manager row with counts + subscription (client BrokerAccount shape + extras). */
+export function mapAdminManager(input: {
+  broker: Row; buildings: number; seats: number; tenants: number;
+  subscription?: Row | null;
+}) {
+  const b = input.broker;
+  const sub = input.subscription;
+  return {
+    id: b.id, name: b.name, area: b.area ?? "—", phone: b.phone,
+    buildings: input.buildings, tenants: input.tenants, seats: input.seats,
+    status: brokerStatusOut(b.status), joined: isoDate(b.createdAt),
+    subscription: sub ? {
+      status: String(sub.status).toLowerCase(), pricePerSeat: sub.pricePerSeat,
+      trialEndsAt: sub.trialEndsAt ? isoDate(sub.trialEndsAt) : undefined,
+      monthlyBill: input.seats * (sub.pricePerSeat ?? 5),
+    } : undefined,
+  };
+}

@@ -63,6 +63,7 @@ async function main() {
     where: { brokerId, name: "Haji Villa" },
   });
   if (existing) {
+    await seedFeedSamples(brokerId, existing.id);
     console.log("Demo building already exists — done.");
     return;
   }
@@ -140,7 +141,47 @@ async function main() {
       }
     }
   }
+  await seedFeedSamples(brokerId, building.id);
   console.log(`Demo broker ${demoPhone} / ${demoPassword} — Haji Villa seeded.`);
+}
+
+/** Sample To-Let listings / roommates / announcement / expenses (idempotent). */
+async function seedFeedSamples(brokerId: string, buildingId: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = db as any;
+  if ((await d.listing.count()) === 0) {
+    await d.listing.createMany({
+      data: [
+        { status: "PUBLISHED", posterName: "Shahidul Islam", phone: "01819556677", area: "Changao", type: "SEAT", gender: "MALE", rent: 2600, utility: 200, advanceMonths: 1, availableDate: new Date(), details: "2 seats in one room, attached bath, near DIU gate." },
+        { status: "PUBLISHED", posterName: "Fatema Begum", phone: "01725334455", area: "Charabag", type: "SEAT", gender: "FEMALE", rent: 3000, utility: 0, advanceMonths: 1, availableDate: new Date(), details: "Female mess, 3 seats, cooking facility, utility included." },
+        { status: "PUBLISHED", posterName: "Abdul Karim", phone: "01914889900", area: "Dattapara", type: "ROOM", gender: "MALE", rent: 6500, utility: 400, advanceMonths: 2, availableDate: new Date(), details: "Whole room for 2-3 students, balcony, 4th floor." },
+      ],
+    });
+  }
+  if ((await d.roommateProfile.count()) === 0) {
+    await d.roommateProfile.createMany({
+      data: [
+        { name: "Ariful Hasan", phone: "01711445566", batch: "42", department: "Software Engineering", budget: 3000, area: "Dattapara", smoking: false, sleep: "EARLY", gender: "MALE", sample: true },
+        { name: "Sharmin Akter", phone: "01988112244", batch: "43", department: "BBA", budget: 3200, area: "Charabag", smoking: false, sleep: "EARLY", gender: "FEMALE", sample: true },
+      ],
+    });
+  }
+  if ((await d.announcement.count({ where: { brokerId } })) === 0) {
+    await d.announcement.create({
+      data: {
+        brokerId, buildingId, title: "Water tank cleaning",
+        body: "Water supply will be off on Friday 10 AM – 12 PM for tank cleaning. Please store water in advance.",
+      },
+    });
+  }
+  if ((await d.expense.count({ where: { buildingId } })) === 0) {
+    await d.expense.createMany({
+      data: [
+        { buildingId, category: "CLEANING", amount: 4500, date: new Date(), note: "Staircase + common areas, monthly" },
+        { buildingId, category: "ELECTRICITY", amount: 3800, date: new Date(), note: "Common meter bill" },
+      ],
+    });
+  }
 }
 
 main()

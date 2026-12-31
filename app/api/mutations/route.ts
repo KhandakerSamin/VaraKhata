@@ -8,7 +8,11 @@ export const dynamic = "force-dynamic";
  * POST /api/mutations { type, payload }
  * Types: building.create/update, rooms.bulk, seat.rent, resident.add/status,
  * bills.generate, bill.lateFees/waiveLateFee, payment.record/status,
- * invite.create/approve/reject, complaint.resolve, profile.update.
+ * invite.create/approve/reject, complaint.create/resolve, profile.update,
+ * listing.submit/moderate/verified, lead.create/stage/delete,
+ * waitlist.add/delete, announcement.create/delete, expense.create/delete,
+ * meter.apply, roommate.create, report.create/resolve, hold.create/status,
+ * rent.increase.
  * Auth-guarded and scoped to the signed-in manager.
  */
 export async function POST(req: Request) {

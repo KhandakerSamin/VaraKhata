@@ -81,3 +81,65 @@ describe("rate limit", () => {
     expect(rateLimit(hits, "ip", 2, 1000, 1500)).toBe(true);
   });
 });
+
+import {
+  holdStatusOut, mapAdminManager, mapPublicFeed, mapWorkspaceExtras,
+} from "./api-shape";
+
+describe("feed/operations mapping", () => {
+  it("maps listings, leads, expenses, holds into client shape", () => {
+    const x = mapWorkspaceExtras({
+      listings: [{ id: "l1", status: "PENDING", verified: false, posterName: "Fatema", phone: "017", area: "Charabag", type: "SEAT", gender: "FEMALE", rent: 3000, utility: 0, advanceMonths: 1, availableDate: new Date("2026-12-01T00:00:00Z"), details: null, createdAt: new Date("2026-12-02T00:00:00Z") }],
+      leads: [{ id: "ld1", listingTitle: "Seat", seatId: null, name: "Rifat", phone: "018", stage: "VISITED", createdAt: new Date("2026-12-03T00:00:00Z") }],
+      expenses: [{ id: "e1", buildingId: "b1", category: "CLEANING", amount: 4500, date: new Date("2026-12-02T00:00:00Z"), note: null }],
+      meterReadings: [{ id: "m1", buildingId: "b1", roomId: "r1", month: "2026-12", units: 120.5, rate: 12, amount: 1446, date: new Date("2026-12-28T00:00:00Z") }],
+      holds: [{ id: "h1", feedItemId: "seat-s2", listingId: null, seatId: "s2", title: "Seat", name: "Naim", phone: "019", tokenAmount: 1000, status: "ACTIVE", createdAt: new Date(), expiresAt: new Date(Date.now() - 1000) }],
+      hiddenFeedIds: ["listing-x"],
+    });
+    expect(x.listings[0]).toMatchObject({ status: "pending", type: "seat", gender: "female", availableDate: "2026-12-01" });
+    expect(x.leads[0]).toMatchObject({ stage: "visited", date: "2026-12-03" });
+    expect(x.expenses[0].category).toBe("cleaning");
+    expect(x.meterReadings[0].units).toBe(120.5);
+    expect(x.holds[0].status).toBe("expired"); // past expiry reads expired
+    expect(x.hiddenFeedIds).toEqual(["listing-x"]);
+    expect(holdStatusOut("ACTIVE", new Date(Date.now() + 3600_000))).toBe("active");
+  });
+
+  it("public feed: vacant + freeing seats and published listings only, held flag, no identities", () => {
+    const items = mapPublicFeed({
+      buildings: [building],
+      rooms: [{ id: "r1", buildingId: "b1", floorId: "f1", flat: null, number: "101", mode: "SEAT", rent: 5500 }],
+      seats: [
+        { id: "s1", roomId: "r1", label: "A", rent: 2750, tenantId: "t1" },
+        { id: "s2", roomId: "r1", label: "B", rent: 2750, tenantId: null },
+        { id: "s3", roomId: "r1", label: "C", rent: 2750, tenantId: "t2" },
+      ],
+      tenants: [{ id: "t1", status: "ACTIVE" }, { id: "t2", status: "NOTICE" }],
+      listings: [
+        { id: "l1", status: "PUBLISHED", verified: true, posterName: "Fatema", phone: "017", area: "Charabag", type: "SEAT", gender: "FEMALE", rent: 3000, utility: 0, advanceMonths: 1, availableDate: new Date("2020-01-01"), details: null },
+        { id: "l2", status: "PENDING", verified: false, posterName: "X", phone: "018", area: "Changao", type: "ROOM", gender: "MALE", rent: 6000, utility: 0, advanceMonths: 1, availableDate: new Date(), details: null },
+      ],
+      holds: [{ feedItemId: "seat-s2", status: "ACTIVE", expiresAt: new Date(Date.now() + 3600_000) }],
+      now: new Date("2026-12-31T00:00:00Z"),
+    });
+    const ids = items.map((i) => i.id);
+    expect(ids).toContain("seat-s2");
+    expect(ids).toContain("seat-s3"); // freeing (notice)
+    expect(ids).not.toContain("seat-s1"); // occupied
+    expect(ids).toContain("listing-l1");
+    expect(ids).not.toContain("listing-l2"); // pending moderation
+    expect(items.find((i) => i.id === "seat-s2")?.held).toBe(true);
+    expect(items.find((i) => i.id === "seat-s3")?.availableNow).toBe(false);
+    expect(JSON.stringify(items)).not.toContain("t1");
+  });
+
+  it("admin manager row carries counts, status and per-seat bill", () => {
+    const row = mapAdminManager({
+      broker: { id: "br1", name: "Faisal Rahman", area: "Dattapara", phone: "017", status: "TRIAL", createdAt: new Date("2026-12-01T00:00:00Z") },
+      buildings: 2, seats: 100, tenants: 92,
+      subscription: { status: "TRIAL", pricePerSeat: 5, trialEndsAt: new Date("2027-02-01T00:00:00Z") },
+    });
+    expect(row).toMatchObject({ status: "trial", buildings: 2, tenants: 92, joined: "2026-12-01" });
+    expect(row.subscription?.monthlyBill).toBe(500);
+  });
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Logo from "@/components/Logo";
 import { Field, Modal, btnGhost, btnPrimary, inputCls } from "@/components/ui";
 import { feedItems, type FeedItem } from "@/lib/feed";
@@ -11,7 +11,9 @@ import {
   useStore,
   type Gender,
   type ListingType,
+  type RoommateProfile,
   type SleepSchedule,
+  type WaitlistEntry,
 } from "@/lib/store";
 import { waNumber } from "@/lib/whatsapp";
 
@@ -104,7 +106,26 @@ export default function ToletPage() {
   });
   const [matches, setMatches] = useState<{ candidate: Candidate; score: number }[] | null>(null);
 
-  const items = useMemo(() => feedItems(state), [state]);
+  // Live mode: feed/roommates/waitlist come from the public DB API;
+  // demo mode uses the local store exactly as before.
+  const [serverFeed, setServerFeed] = useState<null | {
+    items: FeedItem[]; roommates: RoommateProfile[]; waitlist: WaitlistEntry[];
+  }>(null);
+  const refreshFeed = useCallback(async () => {
+    try {
+      const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
+      if (health?.mode !== "live") return;
+      const res = await fetch("/api/public/feed");
+      if (res.ok) setServerFeed(await res.json());
+    } catch { /* demo fallback */ }
+  }, []);
+  useEffect(() => { refreshFeed(); }, [refreshFeed]);
+  const refreshSoon = () => window.setTimeout(refreshFeed, 700);
+
+  const items = useMemo(
+    () => serverFeed?.items ?? feedItems(state),
+    [serverFeed, state],
+  );
   const areas = useMemo(
     () => [...new Set(items.map((i) => i.area))].sort(),
     [items],
@@ -175,14 +196,14 @@ export default function ToletPage() {
       seen.add(id);
       candidates.push(c);
     };
-    for (const r of state.roommates ?? []) {
+    for (const r of serverFeed?.roommates ?? state.roommates ?? []) {
       push({
         key: `rm-${r.id}`, name: r.name, phone: r.phone, batch: r.batch,
         department: r.department, budget: r.budget, area: r.area,
         smoking: r.smoking, sleep: r.sleep, gender: r.gender,
       });
     }
-    for (const w of state.waitlist ?? []) {
+    for (const w of serverFeed?.waitlist ?? state.waitlist ?? []) {
       push({
         key: `wait-${w.id}`, name: w.name, phone: w.phone,
         budget: w.budget, area: w.area, gender: w.gender,
@@ -394,6 +415,7 @@ export default function ToletPage() {
                     details: post.details.trim() || undefined,
                   });
                   setPostSent(true);
+                  refreshSoon();
                 }}
               >
                 <Field label={t("posterName")}>
@@ -464,6 +486,7 @@ export default function ToletPage() {
                     type: wait.type, gender: wait.gender,
                   });
                   setWaitSent(true);
+                  refreshSoon();
                 }}
               >
                 <Field label={t("yourName")}>
@@ -629,11 +652,13 @@ export default function ToletPage() {
                 if (!interestName.trim() || !interestPhone.trim()) return;
                 addLead({
                   listingTitle: `${interestFor.title} · ${interestFor.area}`,
+                  listingId: interestFor.listingId,
                   seatId: interestFor.seatId,
                   name: interestName.trim(),
                   phone: interestPhone.trim(),
                 });
                 setInterestSent(true);
+                refreshSoon();
               }}
             >
               <p className="text-sm text-muted">{t("interestedNote")}</p>
@@ -678,6 +703,7 @@ export default function ToletPage() {
                   tokenAmount: Number(holdToken),
                 });
                 setHoldResult(ok ? "done" : "already");
+                refreshSoon();
               }}
             >
               <p className="text-sm text-muted">{t("holdNote")}</p>
@@ -723,6 +749,7 @@ export default function ToletPage() {
                   reporterPhone: reportPhone.trim() || undefined,
                 });
                 setReportDone(true);
+                refreshSoon();
               }}
             >
               <Field label={t("reportReason")}>

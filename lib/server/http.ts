@@ -32,3 +32,14 @@ export function publicRateOk(req: Request, bucket: string, limit = 30) {
 }
 export const tooMany = () =>
   NextResponse.json({ error: "Too many tries. Please wait a minute." }, { status: 429 });
+
+/** Super Admin only (platform owner). Demo mode -> 409 like manager routes. */
+export async function requireSuperAdmin() {
+  if (!dbEnabled) throw new ApiError(409, "Demo mode — database not connected.");
+  const session = await auth();
+  const userId = (session?.user as { id?: string } | undefined)?.id;
+  if (!userId) throw new ApiError(401, "Please log in as Super Admin.");
+  if (session?.user?.role !== "SUPER_ADMIN")
+    throw new ApiError(403, "Super Admin login required.");
+  return { userId };
+}

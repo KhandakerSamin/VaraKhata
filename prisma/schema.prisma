@@ -152,6 +152,11 @@ model Broker {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   buildings    Building[]
   subscription Subscription?
+  listings     Listing[]
+  leads        Lead[]
+  announcements Announcement[]
+  holds        BookingHold[]
+  hiddenFeed   HiddenFeedItem[]
 }
 
 /// Per-seat pricing: monthly bill = activeSeats x pricePerSeat (BDT 5).
@@ -194,6 +199,9 @@ model Building {
   floors Floor[]
   rooms  Room[]
   bills  Bill[]
+  announcements Announcement[]
+  expenses Expense[]
+  meterReadings MeterReading[]
 
   @@index([brokerId])
 }
@@ -238,6 +246,8 @@ model Seat {
   tenant  Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   bills   Bill[]
   invites Invite[]
+  leads   Lead[]
+  holds   BookingHold[]
 
   @@index([roomId])
 }
@@ -343,4 +353,199 @@ model Complaint {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, status])
+}
+
+
+// --- To-Let feed, leads, operations (live-mode coverage) -------------------
+// Platform-public rows (poster listings, waitlist, roommates, reports) have
+// brokerId null; a manager moderating/claiming one stamps their brokerId.
+
+enum ListingStatus { PUBLISHED PENDING REJECTED HIDDEN }
+enum ListingType { SEAT ROOM }
+enum Gender { MALE FEMALE ANY }
+enum LeadStage { INTERESTED VISITED BOOKED }
+enum ExpenseCategory { REPAIR CLEANING ELECTRICITY WATER OTHER }
+enum ReportStatus { OPEN DISMISSED HIDDEN }
+enum HoldStatus { ACTIVE CONFIRMED RELEASED EXPIRED }
+enum SleepSchedule { EARLY LATE FLEXIBLE }
+
+/// Public To-Let listing posted by anyone; manager moderates pending ones.
+model Listing {
+  id            String        @id @default(cuid())
+  brokerId      String? // manager who posted/moderates; null = public poster
+  status        ListingStatus @default(PENDING)
+  verified      Boolean       @default(false)
+  posterName    String
+  phone         String
+  area          String
+  type          ListingType
+  gender        Gender        @default(ANY)
+  rent          Int
+  utility       Int           @default(0)
+  advanceMonths Int           @default(1)
+  availableDate DateTime
+  details       String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  broker  Broker?       @relation(fields: [brokerId], references: [id], onDelete: SetNull)
+  leads   Lead[]
+  holds   BookingHold[]
+  reports ListingReport[]
+
+  @@index([status, area])
+  @@index([brokerId])
+}
+
+/// Student interested in a seat/listing — manager pipeline.
+model Lead {
+  id           String    @id @default(cuid())
+  brokerId     String? // seat/listing owner; null = unassigned public lead
+  listingId    String?
+  seatId       String?
+  listingTitle String
+  name         String
+  phone        String
+  stage        LeadStage @default(INTERESTED)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  broker  Broker?  @relation(fields: [brokerId], references: [id], onDelete: SetNull)
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  seat    Seat?    @relation(fields: [seatId], references: [id], onDelete: SetNull)
+
+  @@index([brokerId, stage])
+}
+
+/// Seat alert / waitlist entry from the public feed or a full building.
+model WaitlistEntry {
+  id        String      @id @default(cuid())
+  name      String
+  phone     String
+  area      String
+  budget    Int
+  type      ListingType @default(SEAT)
+  gender    Gender      @default(ANY)
+  createdAt DateTime    @default(now())
+
+  @@index([area])
+}
+
+/// Manager broadcast to all residents or one building.
+model Announcement {
+  id         String   @id @default(cuid())
+  brokerId   String
+  buildingId String? // null = all the manager's buildings
+  title      String
+  body       String
+  createdAt  DateTime @default(now())
+
+  broker   Broker    @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+  building Building? @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([brokerId, createdAt])
+}
+
+model Expense {
+  id         String          @id @default(cuid())
+  buildingId String
+  category   ExpenseCategory
+  amount     Int
+  date       DateTime
+  note       String?
+  createdAt  DateTime        @default(now())
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@index([buildingId, date])
+}
+
+/// Per-room meter units for a month; split into resident bills as utility.
+model MeterReading {
+  id         String   @id @default(cuid())
+  buildingId String
+  roomId     String
+  month      String // YYYY-MM
+  units      Float
+  rate       Int // taka per unit
+  amount     Int
+  date       DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, month])
+  @@index([buildingId, month])
+}
+
+model RoommateProfile {
+  id         String        @id @default(cuid())
+  name       String
+  phone      String
+  batch      String        @default("")
+  department String        @default("")
+  budget     Int
+  area       String
+  smoking    Boolean       @default(false)
+  sleep      SleepSchedule @default(FLEXIBLE)
+  gender     Gender        @default(ANY)
+  sample     Boolean       @default(false)
+  createdAt  DateTime      @default(now())
+
+  @@index([area, gender])
+}
+
+model ListingReport {
+  id            String       @id @default(cuid())
+  feedItemId    String // "seat-<id>" | "listing-<id>"
+  listingId     String?
+  seatId        String?
+  title         String
+  reason        String
+  reporterName  String?
+  reporterPhone String?
+  status        ReportStatus @default(OPEN)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+/// 48h booking hold on a feed item (token paid to manager/poster directly).
+model BookingHold {
+  id          String     @id @default(cuid())
+  brokerId    String?
+  feedItemId  String
+  listingId   String?
+  seatId      String?
+  title       String
+  name        String
+  phone       String
+  tokenAmount Int
+  status      HoldStatus @default(ACTIVE)
+  expiresAt   DateTime
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  broker  Broker?  @relation(fields: [brokerId], references: [id], onDelete: SetNull)
+  listing Listing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  seat    Seat?    @relation(fields: [seatId], references: [id], onDelete: SetNull)
+
+  @@index([feedItemId, status])
+  @@index([brokerId])
+}
+
+/// Feed items a manager hid from their own workspace view.
+model HiddenFeedItem {
+  id         String   @id @default(cuid())
+  brokerId   String
+  feedItemId String
+  createdAt  DateTime @default(now())
+
+  broker Broker @relation(fields: [brokerId], references: [id], onDelete: Cascade)
+
+  @@unique([brokerId, feedItemId])
 }

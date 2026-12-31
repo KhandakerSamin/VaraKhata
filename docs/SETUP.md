@@ -67,25 +67,48 @@ https://varakhata.vercel.app/api/health
   (public API-তে rate limit আছে)
 - Login-এ role থাকবে: `SUPER_ADMIN` / `BROKER` (Manager) / `TENANT`
   (Resident — UI-তে এই শব্দগুলো দেখায় না, Manager/Resident-ই দেখায়)
+- To-Let feed-ও database থেকে আসবে (`GET /api/public/feed`): খালি/
+  ছাড়তে-থাকা seat + published listing। যে কেউ listing post করতে পারবে
+  (pending থাকবে, manager approve করলে published), Interested দিলে
+  lead তৈরি হবে সংশ্লিষ্ট manager-এর pipeline-এ, seat alert/waitlist,
+  roommate profile, fake listing report আর 48 ঘণ্টার booking hold —
+  সব server-এ (`POST /api/public/actions`, rate limit সহ)
+- Announcement, expense, meter reading, rent increase — manager
+  dashboard থেকে যা-ই বদলাবেন, database-এ save হবে; announcement
+  resident-রা building code page-এ দেখতে পাবে
+- Resident building code + নিজের phone দিয়ে bKash TrxID পাঠাতে পারবে
+  (`POST /api/public/trxid`) — pending payment হয়ে manager-এর কাছে
+  যাবে, manager approve করলেই paid। একইভাবে complaint-ও পাঠানো যাবে
+  (`POST /api/public/complaint`)
+- Super Admin page (`/admin`) আসল manager list দেখাবে database থেকে —
+  building/resident/seat সংখ্যা, subscription, মাসিক bill; সেখান থেকে
+  manager activate/suspend করা যাবে (শুধু SUPER_ADMIN login-এ)
 
 ## Schema migration note
 
-`Building.joinCode` (unique), `Building.gender/listingsVerified/
-rentIncreaseNote`, `Seat.rentManual`, `Invite.viaBuildingCode` আর
-Manager profile field (`bkashNumber`, `bankDetails`, `defaultDeadlineDay`,
-`defaultLateFee`) এই phase-এ যোগ হয়েছে। নতুন database হলে
+আগের phase-এ যোগ হয়েছে `Building.joinCode` (unique),
+`Building.gender/listingsVerified/rentIncreaseNote`, `Seat.rentManual`,
+`Invite.viaBuildingCode` আর Manager profile field (`bkashNumber`,
+`bankDetails`, `defaultDeadlineDay`, `defaultLateFee`)। এই phase-এ
+যোগ হয়েছে নতুন table: `Listing`, `Lead`, `WaitlistEntry`,
+`Announcement`, `Expense`, `MeterReading`, `RoommateProfile`,
+`ListingReport`, `BookingHold`, `HiddenFeedItem`। নতুন database হলে
 `npm run db:push`-ই যথেষ্ট। আগে থেকে table থাকলে আবার `db:push`
-চালান — নতুন column গুলো nullable/default সহ আসবে, পুরনো data
+চালান — নতুন table/column nullable/default সহ আসবে, পুরনো data
 ভাঙবে না; তারপর প্রতিটা building-এর Settings থেকে join code বসিয়ে
-দিন (নতুন building-এ code auto তৈরি হয়)।
+দিন (নতুন building-এ code auto তৈরি হয়)। Seed আবার চালালে sample
+listing/roommate/announcement/expense-ও তৈরি হবে (আগে থাকলে duplicate
+হবে না)।
 
 ## এখনো demo/local যা থাকবে
 
-To-Let feed-এর listing/lead/waitlist, announcement, expense, meter
-reading, roommate, hold/report — এগুলো এখনো browser-এর local data-তে
-চলে (database table হয়নি)। Resident-এর TrxID submit-ও manager session
-ছাড়া server-এ যায় না। মূল rent হিসাব (building/resident/bill/payment)
-পুরোপুরি database-এ।
+Database চালু হলে প্রায় সবই server-এ: rent হিসাব, To-Let feed,
+lead/waitlist, announcement, expense, meter, roommate, hold/report,
+resident TrxID/complaint, Super Admin। শুধু এই কয়টা browser-local
+থাকবে: onboarding checklist dismiss, backup import/restore (Settings-এর
+JSON file), আর caretaker view (manager-এর data-ই দেখায়, আলাদা
+caretaker login এখনো নেই)। Database না বসালে পুরো app আগের মতোই
+demo/local mode-এ চলবে — কিছু ভাঙবে না।
 
 ## Notes
 

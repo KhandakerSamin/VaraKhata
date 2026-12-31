@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import Logo from "@/components/Logo";
 import { LangToggle, useLang, type DictKey } from "@/lib/i18n";
 import { taka, useStore, type BrokerStatus } from "@/lib/store";
@@ -16,28 +17,60 @@ const STATUS_KEY: Record<BrokerStatus, DictKey> = {
   suspended: "suspended",
 };
 
+interface LiveManager {
+  id: string; name: string; area: string; phone: string;
+  buildings: number; tenants: number; seats: number;
+  status: BrokerStatus; joined: string;
+  subscription?: { status: string; pricePerSeat: number; trialEndsAt?: string; monthlyBill: number };
+}
+
 export default function AdminPage() {
   const { state, setBrokerStatus } = useStore();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const bn = lang === "bn";
+  // Live mode: real managers from the DB (Super Admin session required).
+  // Demo mode: sample accounts below, unchanged.
+  const [live, setLive] = useState<null | { managers?: LiveManager[]; error?: string }>(null);
+  const loadLive = useCallback(async () => {
+    try {
+      const health = await fetch("/api/health").then((r) => r.json()).catch(() => null);
+      if (health?.mode !== "live") return;
+      const res = await fetch("/api/admin/managers");
+      const data = await res.json().catch(() => ({}));
+      setLive(res.ok ? { managers: data.managers } : { error: data.error || "Super Admin login required." });
+    } catch { /* demo fallback */ }
+  }, []);
+  useEffect(() => { loadLive(); }, [loadLive]);
+  const setLiveStatus = async (id: string, status: BrokerStatus) => {
+    setLive((cur) => cur?.managers
+      ? { managers: cur.managers.map((m) => m.id === id ? { ...m, status } : m) } : cur);
+    await fetch("/api/admin/managers", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ brokerId: id, status }),
+    }).catch(() => null);
+    loadLive();
+  };
 
   const currentSeats = state.seats.filter((s) => s.tenantId).length;
   const currentTenants = state.tenants.filter(
     (x) => x.status !== "left",
   ).length;
 
-  const rows = [
-    {
-      id: "current",
-      name: t("youCurrent"),
-      area: state.buildings[0]?.area ?? "—",
-      buildings: state.buildings.length,
-      tenants: currentTenants,
-      seats: currentSeats,
-      status: "trial" as BrokerStatus,
-      current: true,
-    },
-    ...state.brokers.map((b) => ({ ...b, current: false })),
-  ];
+  const rows = live?.managers
+    ? live.managers.map((m) => ({ ...m, current: false }))
+    : [
+        {
+          id: "current",
+          name: t("youCurrent"),
+          area: state.buildings[0]?.area ?? "—",
+          buildings: state.buildings.length,
+          tenants: currentTenants,
+          seats: currentSeats,
+          status: "trial" as BrokerStatus,
+          current: true,
+        },
+        ...state.brokers.map((b) => ({ ...b, current: false })),
+      ];
 
   const totalTenants = rows.reduce((s, r) => s + r.tenants, 0);
   const totalSeats = rows.reduce((s, r) => s + r.seats, 0);
@@ -73,8 +106,16 @@ export default function AdminPage() {
           {t("adminTitle")}
         </h1>
         <p className="mt-2 max-w-2xl leading-relaxed text-muted">
-          {t("previewOnly")}
+          {live?.managers
+            ? (bn ? "সব ব্যবস্থাপকের আসল তথ্য database থেকে।" : "Real manager accounts from the database.")
+            : t("previewOnly")}
         </p>
+        {live?.error && (
+          <p role="alert" className="mt-4 rounded-2xl bg-warnwash px-4 py-3 text-sm font-medium text-warnink">
+            {bn ? "Database চালু আছে, কিন্তু Super Admin login লাগবে। " : "Database is live, but a Super Admin login is required. "}
+            <Link href="/login" className="font-semibold underline">{bn ? "Login করুন" : "Log in"}</Link>
+          </p>
+        )}
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((stat) => (
@@ -110,7 +151,7 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <span className="font-semibold text-pine">
-                  {taka(row.seats * 5)}
+                  {taka((row as LiveManager).subscription?.monthlyBill ?? row.seats * 5)}
                   <span className="font-normal text-muted">
                     {" "}
                     · {t("monthlyBill")}
@@ -125,7 +166,7 @@ export default function AdminPage() {
                   (row.status === "suspended" ? (
                     <button
                       type="button"
-                      onClick={() => setBrokerStatus(row.id, "active")}
+                      onClick={() => live?.managers ? setLiveStatus(row.id, "active") : setBrokerStatus(row.id, "active")}
                       className="vk-btn vk-btn-jade vk-btn-sm"
                     >
                       {t("activate")}
@@ -133,7 +174,7 @@ export default function AdminPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setBrokerStatus(row.id, "suspended")}
+                      onClick={() => live?.managers ? setLiveStatus(row.id, "suspended") : setBrokerStatus(row.id, "suspended")}
                       className="rounded-full border border-line px-4 py-2 text-sm font-semibold text-muted transition hover:border-red-300 hover:text-red-700"
                     >
                       {t("suspend")}

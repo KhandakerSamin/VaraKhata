@@ -33,6 +33,7 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
     building: (typeof storeState.buildings)[number];
     floors: typeof storeState.floors; rooms: typeof storeState.rooms;
     seats: typeof storeState.seats;
+    announcements?: typeof storeState.announcements;
   }>(null);
   const [liveChecked, setLiveChecked] = useState(false);
   useEffect(() => {
@@ -79,7 +80,45 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
     found: boolean; resident?: { name: string };
     seat?: { room: string; label: string; rent: number } | null;
     bill?: { month: string; total: number; due: number } | null;
+    announcements?: typeof storeState.announcements;
   }>(null);
+  const [trxAmount, setTrxAmount] = useState("");
+  const [trxId, setTrxId] = useState("");
+  const [trxMsg, setTrxMsg] = useState("");
+  const [complaintText, setComplaintText] = useState("");
+  const [complaintMsg, setComplaintMsg] = useState("");
+  const submitTrx = async () => {
+    setTrxMsg("");
+    try {
+      const res = await fetch("/api/public/trxid", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, phone: returnPhone, amount: Number(trxAmount), trxId: trxId.trim() }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (d.result === "ok") {
+        setTrxMsg(bn ? "✓ TrxID পাঠানো হয়েছে। ব্যবস্থাপক যাচাই করে approve করবেন।" : "✓ TrxID sent. The manager will verify and approve it.");
+        setTrxId(""); setTrxAmount("");
+      } else if (d.result === "duplicate-trx")
+        setTrxMsg(bn ? "এই TrxID আগেই দেওয়া হয়েছে।" : "This TrxID was already submitted.");
+      else if (d.result === "no-bill")
+        setTrxMsg(bn ? "এই মাসের বিল এখনো তৈরি হয়নি।" : "This month's bill is not generated yet.");
+      else setTrxMsg(d.error || (bn ? "পাঠানো যায়নি, আবার চেষ্টা করুন।" : "Could not send, please try again."));
+    } catch { setTrxMsg(bn ? "নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।" : "Network problem, please try again."); }
+  };
+  const submitComplaint = async () => {
+    setComplaintMsg("");
+    try {
+      const res = await fetch("/api/public/complaint", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, phone: returnPhone, text: complaintText.trim() }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (d.result === "ok") {
+        setComplaintMsg(bn ? "✓ অভিযোগ পাঠানো হয়েছে।" : "✓ Complaint sent to the manager.");
+        setComplaintText("");
+      } else setComplaintMsg(d.error || (bn ? "পাঠানো যায়নি।" : "Could not send."));
+    } catch { setComplaintMsg(bn ? "নেটওয়ার্ক সমস্যা।" : "Network problem."); }
+  };
   useEffect(() => {
     if (!liveData || returnPhone.replace(/\D/g, "").length < 11) { setLiveBill(null); return; }
     const t = window.setTimeout(() => {
@@ -295,6 +334,46 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
                           {bn ? "এই মাসের বিল এখনো তৈরি হয়নি।" : "This month's bill is not generated yet."}
                         </p>
                       )}
+                      {(liveBill.announcements ?? []).length > 0 && (
+                        <div className="mt-4 space-y-2">
+                          {(liveBill.announcements ?? []).slice(0, 3).map((a) => (
+                            <p key={a.id} className="rounded-2xl bg-mist px-4 py-3 text-sm text-pine">
+                              <strong>{a.title}</strong> — {a.body}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-5 border-t border-line pt-4">
+                        <p className="text-sm font-semibold text-pine">
+                          {bn ? "bKash-এ ভাড়া পাঠিয়ে TrxID দিন" : "Paid by bKash? Submit your TrxID"}
+                        </p>
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <Field label={bn ? "টাকার পরিমাণ" : "Amount (taka)"}>
+                            <input className={inputCls} inputMode="numeric" value={trxAmount}
+                              onChange={(e) => setTrxAmount(e.target.value.replace(/\D/g, ""))} placeholder="3000" />
+                          </Field>
+                          <Field label="TrxID">
+                            <input className={inputCls} value={trxId}
+                              onChange={(e) => setTrxId(e.target.value)} placeholder="9HX…" />
+                          </Field>
+                        </div>
+                        {trxMsg && <p role="status" className="mt-3 text-sm font-semibold text-jade">{trxMsg}</p>}
+                        <button type="button" className={`${btnPrimary} mt-3 w-full py-3`}
+                          disabled={!trxAmount || !trxId.trim()} onClick={submitTrx}>
+                          {bn ? "TrxID পাঠান" : "Submit TrxID"}
+                        </button>
+                      </div>
+                      <div className="mt-5 border-t border-line pt-4">
+                        <Field label={bn ? "সমস্যা জানান (পানি, বিদ্যুৎ, মেরামত…)" : "Report a problem (water, electricity, repair…)"}>
+                          <textarea className={`${inputCls} min-h-20`} value={complaintText}
+                            onChange={(e) => setComplaintText(e.target.value)} />
+                        </Field>
+                        {complaintMsg && <p role="status" className="mt-3 text-sm font-semibold text-jade">{complaintMsg}</p>}
+                        <button type="button" className={`${btnGhost} mt-3 w-full py-3`}
+                          disabled={!complaintText.trim()} onClick={submitComplaint}>
+                          {bn ? "ব্যবস্থাপককে জানান" : "Send to manager"}
+                        </button>
+                      </div>
                     </div>
                   )}
                   {returningTenant && (
