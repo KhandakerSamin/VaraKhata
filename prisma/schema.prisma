@@ -363,14 +363,49 @@ model Complaint {
 // Platform-public rows (poster listings, waitlist, roommates, reports) have
 // brokerId null; a manager moderating/claiming one stamps their brokerId.
 
-enum ListingStatus { PUBLISHED PENDING REJECTED HIDDEN }
-enum ListingType { SEAT ROOM }
-enum Gender { MALE FEMALE ANY }
-enum LeadStage { INTERESTED VISITED BOOKED }
-enum ExpenseCategory { REPAIR CLEANING ELECTRICITY WATER OTHER }
-enum ReportStatus { OPEN DISMISSED HIDDEN }
-enum HoldStatus { ACTIVE CONFIRMED RELEASED EXPIRED }
-enum SleepSchedule { EARLY LATE FLEXIBLE }
+enum ListingStatus {
+  PUBLISHED
+  PENDING
+  REJECTED
+  HIDDEN
+}
+enum ListingType {
+  SEAT
+  ROOM
+}
+enum Gender {
+  MALE
+  FEMALE
+  ANY
+}
+enum LeadStage {
+  INTERESTED
+  VISITED
+  BOOKED
+}
+enum ExpenseCategory {
+  REPAIR
+  CLEANING
+  ELECTRICITY
+  WATER
+  OTHER
+}
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  HIDDEN
+}
+enum HoldStatus {
+  ACTIVE
+  CONFIRMED
+  RELEASED
+  EXPIRED
+}
+enum SleepSchedule {
+  EARLY
+  LATE
+  FLEXIBLE
+}
 
 /// Public To-Let listing posted by anyone; manager moderates pending ones.
 model Listing {
