@@ -174,7 +174,7 @@ export default function ExpensesPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="vk-h-sub">{taka(e.amount)}</span>
-                      <HoldToConfirm onConfirm={() => deleteExpense(e.id)} className="rounded-full px-2 py-1 text-xs font-semibold text-muted" holdingLabel={t("remove") + "…"}>
+                      <HoldToConfirm onConfirm={() => deleteExpense(e.id)} className="min-h-11 rounded-full px-3 py-2 text-xs font-semibold text-muted" holdingLabel={t("remove") + "…"}>
                         {t("remove")}
                       </HoldToConfirm>
                     </div>

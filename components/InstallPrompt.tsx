@@ -70,7 +70,7 @@ export default function InstallPrompt() {
         </button>
         <button
           type="button"
-          className="rounded-full px-4 py-1 text-xs font-semibold text-muted transition hover:text-pine"
+          className="min-h-11 rounded-full px-4 py-2 text-xs font-semibold text-muted transition hover:text-pine"
           onClick={dismiss}
         >
           {t("notNow")}

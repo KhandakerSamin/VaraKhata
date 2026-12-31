@@ -49,10 +49,14 @@ export default function BuildingPage({ params }: { params: Promise<{ code: strin
       setLiveChecked(true);
     })();
   }, [code]);
-  const state = liveData
-    ? { ...storeState, buildings: [liveData.building], floors: liveData.floors,
-        rooms: liveData.rooms, seats: liveData.seats, tenants: [], bills: [] }
-    : storeState;
+  const state = useMemo(
+    () =>
+      liveData
+        ? { ...storeState, buildings: [liveData.building], floors: liveData.floors,
+            rooms: liveData.rooms, seats: liveData.seats, tenants: [], bills: [] }
+        : storeState,
+    [liveData, storeState],
+  );
   const { lang } = useLang();
   const bn = lang === "bn";
 

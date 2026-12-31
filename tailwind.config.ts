@@ -36,7 +36,7 @@ const config: Config = {
         infoink: "#2B4A8C",
         wawash: "#EAF7F0",
         waborder: "#BFE6D2",
-        wa: "#128C4B",
+        wa: "#0E7A3E",
       },
       fontFamily: {
         display: ["var(--font-fraunces)", "Georgia", "serif"],

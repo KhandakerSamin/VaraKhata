@@ -1383,7 +1383,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const createHold: Store["createHold"] = useCallback((h) => {
     const snap = stateRef.current;
     const now0 = new Date();
-    let ok = !state.holds.some((x) => x.feedItemId === h.feedItemId && x.status === "active" && new Date(x.expiresAt) > now0);
+    const ok = !state.holds.some((x) => x.feedItemId === h.feedItemId && x.status === "active" && new Date(x.expiresAt) > now0);
     const hold: BookingHold = {
       ...h, id: uid(), status: "active",
       createdAt: now0.toISOString(),

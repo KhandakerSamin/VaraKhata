@@ -9,7 +9,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import QRCode from "qrcode";
 import Logo from "@/components/Logo";
 import { btnGhost, btnPrimary } from "@/components/ui";
 import { useLang } from "@/lib/i18n";
@@ -62,11 +61,17 @@ export default function PilotKitPage() {
 
   useEffect(() => {
     let live = true;
-    QRCode.toDataURL(buildingUrl, {
-      width: 640,
-      margin: 1,
-      color: { dark: "#0C2B26", light: "#FFFFFF" },
-    }).then((url) => { if (live) setQr(url); }).catch(() => setQr(""));
+    // Lazy-load qrcode so it stays out of the pilot page's first bundle.
+    import("qrcode")
+      .then(({ default: QRCode }) =>
+        QRCode.toDataURL(buildingUrl, {
+          width: 640,
+          margin: 1,
+          color: { dark: "#0C2B26", light: "#FFFFFF" },
+        }),
+      )
+      .then((url) => { if (live) setQr(url); })
+      .catch(() => setQr(""));
     return () => { live = false; };
   }, [buildingUrl]);
 

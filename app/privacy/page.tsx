@@ -16,15 +16,15 @@ export default function PrivacyPage() {
       <Section heading="What we store">
         <p>
           VaraKhata stores what a rent khata holds: manager and building details, rooms and seats,
-          resident profiles (name, phone, father's name and phone, and optional bKash number, Facebook
+          resident profiles (name, phone, father&rsquo;s name and phone, and optional bKash number, Facebook
           ID, NID or student ID if the resident chooses to add them), bills, payments with TrxIDs,
           complaints, expenses and To-Let listings.
         </p>
       </Section>
       <Section heading="Whose data it is">
         <p>
-          A manager's workspace belongs to that manager. Resident information is visible to their own
-          manager (and the manager's caretaker for collection purposes), not to other managers or the
+          A manager&rsquo;s workspace belongs to that manager. Resident information is visible to their own
+          manager (and the manager&rsquo;s caretaker for collection purposes), not to other managers or the
           public. Public To-Let listings show only what the poster chose to publish — area, rent and
           a contact number.
         </p>

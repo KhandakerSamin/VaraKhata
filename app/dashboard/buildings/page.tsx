@@ -471,11 +471,11 @@ export default function BuildingsPage() {
                                           min={0}
                                           value={seatRent}
                                           onChange={(e) => setSeatRent(e.target.value)}
-                                          className="w-20 rounded-lg border border-jade px-2 py-1 text-sm outline-none"
+                                          className="min-h-11 w-24 rounded-lg border border-jade px-2 py-2 text-base outline-none sm:text-sm" aria-label="Seat rent"
                                         />
                                         <button
                                           type="button"
-                                          className="rounded-lg bg-pine px-2.5 py-1 text-xs font-semibold text-white"
+                                          className="min-h-11 rounded-lg bg-pine px-3.5 py-2 text-xs font-semibold text-white"
                                           onClick={() => {
                                             const v = Number(seatRent);
                                             if (v > 0) updateSeatRent(seat.id, v);

@@ -17,7 +17,7 @@ export default function TermsPage() {
         <p>
           VaraKhata is rent-management software for property managers and landlords in Bangladesh: buildings,
           rooms, seats, monthly bills, payment records, reminders, reports and a public To-Let feed.
-          VaraKhata is not a party to any rental agreement and does not collect rent on anyone's
+          VaraKhata is not a party to any rental agreement and does not collect rent on anyone&rsquo;s
           behalf.
         </p>
       </Section>
@@ -32,7 +32,7 @@ export default function TermsPage() {
       <Section heading="Pricing">
         <p>
           A free 2-month pilot is followed by BDT 5 per active seat per month, invoiced monthly.
-          Vacant seats are not charged. Prices may change with at least 30 days' notice inside the
+          Vacant seats are not charged. Prices may change with at least 30 days&rsquo; notice inside the
           workspace; a manager who does not accept a change may export their data and close the
           account before it applies.
         </p>
@@ -54,7 +54,7 @@ export default function TermsPage() {
       <Section heading="Availability and liability">
         <p>
           We work to keep VaraKhata available and correct, but the service is provided as-is. The
-          manager's own records and receipts remain the final proof in any rent dispute; VaraKhata is
+          manager&rsquo;s own records and receipts remain the final proof in any rent dispute; VaraKhata is
           a record-keeping tool, not a court or an escrow.
         </p>
       </Section>

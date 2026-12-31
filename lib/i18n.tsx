@@ -645,7 +645,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
         type="button"
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
-        className={`px-3 py-1.5 transition ${lang === "en" ? on : off}`}
+        className={`min-h-11 px-3 py-2.5 transition ${lang === "en" ? on : off}`}
       >
         English
       </button>
@@ -653,7 +653,7 @@ export function LangToggle({ dark = false }: { dark?: boolean }) {
         type="button"
         onClick={() => setLang("bn")}
         aria-pressed={lang === "bn"}
-        className={`px-3 py-1.5 font-bangla transition ${lang === "bn" ? on : off}`}
+        className={`min-h-11 px-3 py-2.5 font-bangla transition ${lang === "bn" ? on : off}`}
       >
         বাংলা
       </button>

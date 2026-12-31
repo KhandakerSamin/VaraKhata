@@ -450,7 +450,7 @@ function Shell({ children }: { children: ReactNode }) {
                 ref={bottom.register(item.href)}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative z-10 flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors ${
+                className={`relative z-10 flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2.5 text-[11px] font-semibold transition-colors sm:text-xs ${
                   active ? "text-jade" : "text-muted"
                 }`}
               >
@@ -461,7 +461,7 @@ function Shell({ children }: { children: ReactNode }) {
                 >
                   {item.icon}
                 </span>
-                {navLabel(item.label)}
+                <span className="max-w-full truncate">{navLabel(item.label)}</span>
               </Link>
             );
           })}

@@ -187,6 +187,7 @@ a {
     justify-content: center;
     gap: 0.5rem;
     border-radius: 999px;
+    min-height: 2.75rem; /* 44px tap target */
     padding: 0.625rem 1.25rem;
     font-size: 0.875rem;
     font-weight: 600;
@@ -230,8 +231,10 @@ a {
     border-radius: 0.85rem;
     border: 1px solid var(--line);
     background: #fbfcfb;
+    min-height: 2.75rem; /* 44px tap target */
     padding: 0.625rem 0.9rem;
-    font-size: 0.875rem;
+    /* 16px on phones stops iOS Safari zooming on focus */
+    font-size: 1rem;
     color: var(--ink);
     outline: none;
     transition:
@@ -239,8 +242,13 @@ a {
       box-shadow var(--dur-fast) ease,
       background-color var(--dur-fast) ease;
   }
+  @media (min-width: 640px) {
+    .vk-input {
+      font-size: 0.875rem;
+    }
+  }
   .vk-input::placeholder {
-    color: #93a39b;
+    color: #5f7268; /* 4.99:1 on the input ground */
   }
   .vk-input:hover:not(:disabled) {
     border-color: #c4d8cf;
@@ -275,6 +283,7 @@ a {
   }
 
   .vk-btn-sm {
+    min-height: 2.5rem;
     padding: 0.5rem 1rem;
   }
 

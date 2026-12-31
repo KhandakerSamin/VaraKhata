@@ -94,7 +94,7 @@ export default function Home() {
   return (
     <main id="main" className="min-h-screen text-ink">
       <header className="sticky top-0 z-40 border-b border-line/70 bg-ground/85 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-5 py-3.5 sm:px-8">
           <Logo />
           <nav className="hidden items-center gap-7 text-sm font-medium text-muted lg:flex">
             <a href="#code" className="transition hover:text-pine">{bn ? "বিল্ডিং কোড" : "Building code"}</a>
@@ -103,7 +103,7 @@ export default function Home() {
             <Link href="/pricing" className="transition hover:text-pine">{t("pricing")}</Link>
             <Link href="/help" className="transition hover:text-pine">{t("help")}</Link>
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <LangToggle />
             <Link href="/login" className="hidden text-sm font-semibold text-pine transition hover:text-jade sm:block">
               {bn ? "ব্যবস্থাপক লগইন" : "Manager login"}
