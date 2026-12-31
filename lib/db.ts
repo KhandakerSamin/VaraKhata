@@ -29,6 +29,7 @@ function createClient(): PrismaClient {
   );
 }
 
-export const db = createClient();
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const db: any = createClient();
 
 if (dbEnabled && process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
