@@ -75,7 +75,7 @@ export default function BuildingCodeEntry({ compact = false }: { compact?: boole
           type="button"
           onClick={submit}
           disabled={busy}
-          className="vk-btn relative shrink-0 overflow-hidden bg-pine px-6 py-3 text-sm font-semibold text-white"
+          className={`vk-btn relative shrink-0 overflow-hidden px-6 py-3 text-sm font-semibold text-white ${compact ? "bg-jade" : "bg-pine"}`}
         >
           <span
             aria-hidden
