@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * Manager dashboard shell — deep-pine sidebar with a sliding active pill,
- * frosted topbar with language toggle + origin-aware account popover,
- * and a phone bottom bar with its own sliding indicator.
- * All routes/session/logout behaviour preserved from the previous shell.
+ * Manager dashboard shell — wide deep-pine sidebar (brand block, manager
+ * workspace card, sectioned nav with live badges + sliding active pill),
+ * frosted topbar (month, quick-search entry, building-code chip, language
+ * toggle, account popover), subtle ledger-tinted content ground, and a
+ * floating phone bottom bar. All routes/session/logout behaviour preserved.
  */
 
 import Link from "next/link";
@@ -20,21 +21,23 @@ import {
 import Logo from "@/components/Logo";
 import InstallPrompt from "@/components/InstallPrompt";
 import { OriginPopover, usePrefersReducedMotion } from "@/components/motion";
-import { taka, useStore } from "@/lib/store";
+import { billStatus, monthKey, taka, useStore } from "@/lib/store";
 import { LangToggle, useLang, type DictKey } from "@/lib/i18n";
 import { clearSession, useSession } from "@/lib/session";
 
-const NAV: { href: string; label: DictKey; icon: string }[] = [
-  { href: "/dashboard", label: "overview", icon: "◈" },
-  { href: "/dashboard/buildings", label: "buildings", icon: "▦" },
-  { href: "/dashboard/tenants", label: "tenants", icon: "◉" },
-  { href: "/dashboard/collections", label: "collections", icon: "৳" },
-  { href: "/dashboard/vacancies", label: "vacancies", icon: "◇" },
-  { href: "/dashboard/leads", label: "leads", icon: "✦" },
-  { href: "/dashboard/expenses", label: "expenses", icon: "▣" },
-  { href: "/dashboard/reports", label: "reports", icon: "▤" },
-  { href: "/dashboard/pilot", label: "pilotKit", icon: "✈" },
-  { href: "/dashboard/settings", label: "settings", icon: "⚙" },
+type Section = "overview" | "manage" | "grow" | "account";
+
+const NAV: { href: string; label: DictKey; icon: string; section: Section }[] = [
+  { href: "/dashboard", label: "overview", icon: "◈", section: "overview" },
+  { href: "/dashboard/reports", label: "reports", icon: "▤", section: "overview" },
+  { href: "/dashboard/buildings", label: "buildings", icon: "▦", section: "manage" },
+  { href: "/dashboard/tenants", label: "tenants", icon: "◉", section: "manage" },
+  { href: "/dashboard/collections", label: "collections", icon: "৳", section: "manage" },
+  { href: "/dashboard/vacancies", label: "vacancies", icon: "◇", section: "manage" },
+  { href: "/dashboard/expenses", label: "expenses", icon: "▣", section: "manage" },
+  { href: "/dashboard/leads", label: "leads", icon: "✦", section: "grow" },
+  { href: "/dashboard/pilot", label: "pilotKit", icon: "✈", section: "grow" },
+  { href: "/dashboard/settings", label: "settings", icon: "⚙", section: "account" },
 ];
 
 const EXTRA_LINKS: { href: string; label: DictKey; icon: string }[] = [
@@ -61,14 +64,21 @@ const isActive = (pathname: string, href: string) =>
  */
 function useShellLabels() {
   const { lang, t } = useLang();
+  const bn = lang === "bn";
   const navLabel = useCallback(
     (key: DictKey) =>
-      key === "tenants" ? (lang === "bn" ? "বাসিন্দা" : "Residents") : t(key),
-    [lang, t],
+      key === "tenants" ? (bn ? "বাসিন্দা" : "Residents") : t(key),
+    [bn, t],
   );
-  const workspaceLabel =
-    lang === "bn" ? "ম্যানেজার ওয়ার্কস্পেস" : "Manager workspace";
-  return { navLabel, workspaceLabel };
+  const workspaceLabel = bn ? "ম্যানেজার ওয়ার্কস্পেস" : "Manager workspace";
+  const sectionLabel = (section: Section) =>
+    ({
+      overview: bn ? "ওভারভিউ" : "Overview",
+      manage: bn ? "পরিচালনা" : "Manage",
+      grow: bn ? "সম্প্রসারণ" : "Grow",
+      account: bn ? "অ্যাকাউন্ট" : "Account",
+    })[section];
+  return { bn, navLabel, workspaceLabel, sectionLabel };
 }
 
 /** Measures the active link inside a nav container so a pill can slide to it. */
@@ -140,32 +150,103 @@ function useSlidingPill(activeHref: string | null, deps: unknown[]) {
   return { containerRef, register, box, pillStyle };
 }
 
+type Badge = { count: number; label: string; className: string };
+
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { state, resetSample } = useStore();
-  const { t } = useLang();
-  const { navLabel, workspaceLabel } = useShellLabels();
+  const { lang, t } = useLang();
+  const { bn, navLabel, workspaceLabel, sectionLabel } = useShellLabels();
   const session = useSession();
   const router = useRouter();
+  const [copied, setCopied] = useState(false);
+
   const activeSeats = state.seats.filter((s) => s.tenantId).length;
+  const vacantSeats = state.seats.length - activeSeats;
+  const occupancy = state.seats.length
+    ? Math.round((activeSeats / state.seats.length) * 100)
+    : 0;
+  const pendingPayments = state.payments.filter((p) => p.status === "pending").length;
+  const pendingInvites = state.invites.filter((i) => i.status === "submitted").length;
+  const thisMonth = monthKey();
+  const dueCount = state.bills.filter(
+    (b) =>
+      b.month === thisMonth &&
+      ["due", "overdue", "partial"].includes(billStatus(state, b)),
+  ).length;
+  const attentionCount = pendingPayments + pendingInvites + dueCount;
+  const firstCode = state.buildings.find((b) => b.joinCode)?.joinCode;
+  const monthName = new Date().toLocaleDateString(bn ? "bn-BD" : "en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const badges: Record<string, Badge[]> = {
+    "/dashboard/tenants":
+      pendingInvites > 0
+        ? [{
+            count: pendingInvites,
+            label: bn ? "অনুমোদনের অপেক্ষায়" : "pending approvals",
+            className: "bg-amber-300 text-amber-950",
+          }]
+        : [],
+    "/dashboard/collections": [
+      ...(pendingPayments > 0
+        ? [{
+            count: pendingPayments,
+            label: bn ? "পেমেন্ট অনুমোদনের অপেক্ষায়" : "payments to approve",
+            className: "bg-mint text-pine",
+          }]
+        : []),
+      ...(dueCount > 0
+        ? [{
+            count: dueCount,
+            label: bn ? "এই মাসে বকেয়া" : "due this month",
+            className: "bg-rose-300 text-rose-950",
+          }]
+        : []),
+    ],
+    "/dashboard/vacancies":
+      vacantSeats > 0
+        ? [{
+            count: vacantSeats,
+            label: bn ? "খালি সিট" : "vacant seats",
+            className: "bg-white/15 text-white/80",
+          }]
+        : [],
+  };
+  const bottomBadge = (href: string) =>
+    (badges[href] ?? []).reduce((sum, b) => sum + b.count, 0);
 
   const activeNav = NAV.find((n) => isActive(pathname, n.href)) ?? null;
   const activeBottom = BOTTOM_NAV.find((n) => isActive(pathname, n.href)) ?? null;
-  const sidebar = useSlidingPill(activeNav?.href ?? null, [pathname]);
-  const bottom = useSlidingPill(activeBottom?.href ?? null, [pathname]);
+  const sidebar = useSlidingPill(activeNav?.href ?? null, [pathname, lang, attentionCount]);
+  const bottom = useSlidingPill(activeBottom?.href ?? null, [pathname, lang]);
 
   const logout = () => {
     clearSession();
     router.push("/login");
   };
 
+  const copyCode = async () => {
+    if (!firstCode) return;
+    try {
+      await navigator.clipboard.writeText(firstCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard unavailable — code stays visible to copy by hand */
+    }
+  };
+
   const displayName = session?.name || session?.identifier || "";
-  const initial = displayName.trim().charAt(0).toUpperCase() || "V";
+  const managerName = displayName || state.profile.name;
+  const initial = managerName.trim().charAt(0).toUpperCase() || "V";
 
   return (
     <main
       id="main"
-      className="min-h-screen text-ink lg:grid lg:grid-cols-[264px_1fr]"
+      className="min-h-screen text-ink lg:grid lg:grid-cols-[296px_minmax(0,1fr)] xl:grid-cols-[312px_minmax(0,1fr)]"
     >
       {/* Sidebar — desktop */}
       <aside className="vk-fade-in sticky top-0 hidden h-screen flex-col overflow-hidden bg-pine text-white lg:flex">
@@ -175,21 +256,84 @@ function Shell({ children }: { children: ReactNode }) {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(420px 300px at 20% -8%, rgba(94,226,176,0.18), transparent 65%), linear-gradient(180deg, rgba(255,255,255,0.03), transparent 30%, rgba(0,0,0,0.22))",
+              "radial-gradient(460px 320px at 15% -8%, rgba(94,226,176,0.22), transparent 65%), radial-gradient(380px 280px at 110% 55%, rgba(11,117,88,0.35), transparent 70%), linear-gradient(180deg, rgba(255,255,255,0.04), transparent 30%, rgba(0,0,0,0.26))",
           }}
         />
-        <div className="relative flex min-h-0 flex-1 flex-col px-5 py-7">
+        <div className="relative flex min-h-0 flex-1 flex-col px-5 py-6">
+          {/* Brand block */}
           <div className="px-1">
-            <Logo tone="light" markClassName="h-10 w-10" />
-            <p className="mt-4 text-sm leading-relaxed text-white/55">
-              <span className="font-semibold text-white/85">{workspaceLabel}</span>
-              <br />
-              {state.buildings.length} {t("building")} · {activeSeats}{" "}
-              {t("activeSeats")}
+            <Logo tone="light" markClassName="h-11 w-11" />
+            <p className="mt-2.5 text-[13px] leading-snug text-white/50">
+              {bn
+                ? "ভাড়া, সিট আর বকেয়া — এক খাতায়।"
+                : "Rent, seats and dues — in one ledger."}
             </p>
           </div>
 
-          <div className="-mr-2 mt-8 min-h-0 flex-1 overflow-y-auto pr-2">
+          {/* Manager workspace card */}
+          <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint text-base font-bold text-pine"
+              >
+                {initial}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold leading-tight">
+                  {managerName}
+                </p>
+                <p className="mt-0.5 truncate text-xs text-white/50">
+                  {workspaceLabel}
+                  {state.buildings[0] ? ` · ${state.buildings[0].name}` : ""}
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="ml-auto h-2 w-2 shrink-0 rounded-full bg-mint"
+                style={{ animation: "vk-pulse-dot 2.4s ease-in-out infinite" }}
+              />
+            </div>
+            <div className="mt-4 grid grid-cols-3 divide-x divide-white/10 text-center">
+              {[
+                { value: state.buildings.length, label: t("building") },
+                { value: activeSeats, label: t("activeSeats") },
+                { value: vacantSeats, label: bn ? "খালি" : "Vacant" },
+              ].map((stat) => (
+                <div key={stat.label} className="px-1">
+                  <p className="vk-num text-lg font-bold leading-none">{stat.value}</p>
+                  <p className="mt-1 truncate text-[11px] text-white/45">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+            <div
+              className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-white/10"
+              role="img"
+              aria-label={`${occupancy}% ${bn ? "সিট পূর্ণ" : "seats occupied"}`}
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-jade to-mint transition-[width] duration-500"
+                style={{ width: `${occupancy}%` }}
+              />
+            </div>
+            {firstCode && (
+              <button
+                type="button"
+                onClick={copyCode}
+                title={bn ? "কোড কপি করুন" : "Copy building code"}
+                className="mt-3.5 flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-mint/35 bg-pine/40 px-3 py-2 text-left transition hover:border-mint/70"
+              >
+                <span className="text-[11px] font-medium text-white/50">
+                  {bn ? "বিল্ডিং কোড" : "Building code"}
+                </span>
+                <span className="vk-num text-sm font-bold tracking-[0.14em] text-mint">
+                  {copied ? (bn ? "কপি হয়েছে ✓" : "Copied ✓") : firstCode}
+                </span>
+              </button>
+            )}
+          </div>
+
+          <div className="-mr-2 mt-5 min-h-0 flex-1 overflow-y-auto pr-2">
             <nav
               ref={(el) => {
                 sidebar.containerRef.current = el;
@@ -200,56 +344,101 @@ function Shell({ children }: { children: ReactNode }) {
               {sidebar.box && (
                 <span
                   aria-hidden="true"
-                  className="absolute rounded-xl border border-white/10 bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-12px_rgba(0,0,0,0.6)]"
-                  style={sidebar.pillStyle}
+                  className="absolute rounded-2xl border border-mint/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_28px_-10px_rgba(0,0,0,0.65),0_0_0_1px_rgba(94,226,176,0.08)]"
+                  style={{
+                    ...sidebar.pillStyle,
+                    background:
+                      "linear-gradient(90deg, rgba(94,226,176,0.24), rgba(94,226,176,0.10) 55%, rgba(255,255,255,0.07))",
+                  }}
                 >
-                  <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-mint" />
+                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-mint shadow-[0_0_10px_rgba(94,226,176,0.8)]" />
                 </span>
               )}
-              {NAV.map((item) => {
+              {NAV.map((item, i) => {
                 const active = isActive(pathname, item.href);
+                const itemBadges = badges[item.href] ?? [];
                 return (
-                  <Link
-                    key={item.href}
-                    ref={sidebar.register(item.href)}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative z-10 flex items-center gap-3 rounded-xl px-4 py-2.5 ${
-                      active
-                        ? "text-white"
-                        : "text-white/55 hover:bg-white/5 hover:text-white"
-                    }`}
-                  >
-                    <span
-                      className={`w-4 text-center transition-colors ${
-                        active ? "text-mint" : "text-white/40"
+                  <div key={item.href}>
+                    {(i === 0 || NAV[i - 1].section !== item.section) && (
+                      <p
+                        aria-hidden="true"
+                        className={`px-4 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/35 ${
+                          i === 0 ? "pt-1" : "pt-5"
+                        }`}
+                      >
+                        {sectionLabel(item.section)}
+                      </p>
+                    )}
+                    <Link
+                      ref={sidebar.register(item.href)}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative z-10 flex items-center gap-3 rounded-2xl px-3 py-2 ${
+                        active
+                          ? "font-semibold text-white"
+                          : "text-white/55 transition hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      {item.icon}
-                    </span>
-                    {navLabel(item.label)}
-                  </Link>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[15px] transition ${
+                          active
+                            ? "bg-mint font-bold text-pine shadow-[0_6px_16px_-6px_rgba(94,226,176,0.9)]"
+                            : "bg-white/[0.06] text-white/45"
+                        }`}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {navLabel(item.label)}
+                      </span>
+                      {itemBadges.map((badge) => (
+                        <span
+                          key={badge.label}
+                          title={`${badge.count} ${badge.label}`}
+                          className={`vk-num shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold leading-4 ${badge.className}`}
+                        >
+                          {badge.count}
+                          <span className="sr-only"> {badge.label}</span>
+                        </span>
+                      ))}
+                      {active && itemBadges.length === 0 && (
+                        <span aria-hidden="true" className="shrink-0 text-mint">
+                          ›
+                        </span>
+                      )}
+                    </Link>
+                  </div>
                 );
               })}
             </nav>
 
-            <div className="mx-4 my-5 border-t border-white/10" aria-hidden="true" />
-
+            <p
+              aria-hidden="true"
+              className="px-4 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-white/35"
+            >
+              {bn ? "পোর্টাল" : "Portals"}
+            </p>
             <nav aria-label="More" className="space-y-1 text-sm font-medium">
               {EXTRA_LINKS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-white/55 transition hover:bg-white/5 hover:text-white"
+                  className="flex items-center gap-3 rounded-2xl px-3 py-2 text-white/55 transition hover:bg-white/5 hover:text-white"
                 >
-                  <span className="w-4 text-center text-white/40">{item.icon}</span>
+                  <span
+                    aria-hidden="true"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-[15px] text-white/45"
+                  >
+                    {item.icon}
+                  </span>
                   {t(item.label)}
                 </Link>
               ))}
             </nav>
           </div>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-5 space-y-2.5">
             <div className="vk-panel-dark p-4 text-sm">
               <p className="flex items-center gap-2 font-semibold">
                 <span
@@ -268,12 +457,20 @@ function Shell({ children }: { children: ReactNode }) {
               </p>
             </div>
             {session ? (
-              <div className="vk-panel-dark p-4 text-sm">
-                <p className="text-white/55">{t("loggedInAs")}</p>
-                <p className="mt-0.5 truncate font-semibold">{displayName}</p>
+              <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm">
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-mint"
+                >
+                  {initial}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs text-white/45">{t("loggedInAs")}</p>
+                  <p className="truncate font-semibold leading-tight">{displayName}</p>
+                </div>
                 <button
                   type="button"
-                  className="mt-2 text-xs font-semibold text-mint transition hover:text-white"
+                  className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-mint transition hover:border-mint hover:text-white"
                   onClick={logout}
                 >
                   {t("logout")}
@@ -292,7 +489,7 @@ function Shell({ children }: { children: ReactNode }) {
               onClick={() => {
                 if (confirm(t("resetConfirm"))) resetSample();
               }}
-              className="w-full rounded-xl px-4 py-2 text-left text-xs font-medium text-white/45 transition hover:bg-white/5 hover:text-white"
+              className="w-full rounded-xl px-4 py-1.5 text-left text-xs font-medium text-white/40 transition hover:bg-white/5 hover:text-white"
             >
               {t("resetSample")}
             </button>
@@ -300,16 +497,71 @@ function Shell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Main column */}
-      <section className="min-w-0 pb-28 lg:pb-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line/70 bg-white/75 px-5 py-3.5 backdrop-blur-md sm:px-8">
-          <div className="lg:hidden">
+      {/* Main column — subtle ledger ground behind every page */}
+      <section
+        className="min-w-0 pb-32 lg:pb-0"
+        style={{
+          background:
+            "radial-gradient(720px 340px at 12% -60px, rgba(94,226,176,0.14), transparent 65%), radial-gradient(560px 320px at 105% 0, rgba(11,117,88,0.08), transparent 65%), repeating-linear-gradient(180deg, transparent, transparent 55px, rgba(12,43,38,0.025) 55px, rgba(12,43,38,0.025) 56px)",
+        }}
+      >
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line/70 bg-white/80 px-5 py-3 shadow-[0_8px_24px_-18px_rgba(12,43,38,0.45)] backdrop-blur-md sm:px-8">
+          <div className="flex min-w-0 items-center gap-3 lg:hidden">
             <Logo markClassName="h-9 w-9" />
+            {attentionCount > 0 && (
+              <Link
+                href="/dashboard/collections"
+                className="vk-num shrink-0 rounded-full bg-warnwash px-2.5 py-1 text-xs font-bold text-warnink"
+                aria-label={`${attentionCount} ${bn ? "বিষয়ে নজর দরকার" : "items need attention"}`}
+              >
+                ● {attentionCount}
+              </Link>
+            )}
           </div>
-          <p className="hidden font-display text-xl font-semibold tracking-[-0.01em] text-pine lg:block">
-            {activeNav ? navLabel(activeNav.label) : navLabel("overview")}
-          </p>
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="hidden min-w-0 lg:block">
+            <p className="truncate font-display text-[22px] font-semibold leading-tight tracking-[-0.01em] text-pine">
+              {activeNav ? navLabel(activeNav.label) : navLabel("overview")}
+            </p>
+            <p className="mt-0.5 truncate text-xs font-medium text-muted">
+              {monthName} · {state.buildings.length} {t("building")} ·{" "}
+              {activeSeats} {t("activeSeats")}
+              {dueCount > 0 && (
+                <span className="font-semibold text-dangerink">
+                  {" "}· {dueCount} {bn ? "বকেয়া" : "due"}
+                </span>
+              )}
+            </p>
+          </div>
+
+          {/* Quick search entry — residents is where managers look people up */}
+          <Link
+            href="/dashboard/tenants"
+            className="ml-2 hidden min-w-0 flex-1 max-w-xs items-center gap-2.5 rounded-full border border-line bg-mist/80 px-4 py-2 text-sm text-muted transition hover:border-jade hover:bg-white hover:text-pine xl:flex"
+          >
+            <span aria-hidden="true" className="text-base leading-none">⌕</span>
+            <span className="truncate">
+              {bn ? "বাসিন্দা খুঁজুন…" : "Search residents…"}
+            </span>
+            <span
+              aria-hidden="true"
+              className="ml-auto shrink-0 rounded-md border border-line bg-white px-1.5 py-0.5 text-[10px] font-semibold text-muted"
+            >
+              {state.tenants.filter((x) => x.status !== "left").length}
+            </span>
+          </Link>
+
+          <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+            {firstCode && (
+              <button
+                type="button"
+                onClick={copyCode}
+                title={bn ? "বিল্ডিং কোড কপি করুন" : "Copy building code"}
+                className="vk-num hidden items-center gap-1.5 rounded-full border border-dashed border-jade/50 bg-mist px-3 py-2 text-xs font-bold tracking-[0.12em] text-pine transition hover:border-jade md:inline-flex"
+              >
+                <span aria-hidden="true" className="text-jade">⌗</span>
+                {copied ? (bn ? "কপি হয়েছে ✓" : "Copied ✓") : firstCode}
+              </button>
+            )}
             <LangToggle />
             <Link
               href="/"
@@ -419,31 +671,33 @@ function Shell({ children }: { children: ReactNode }) {
         </footer>
       </section>
 
-      {/* Bottom nav — phone, with sliding active pill */}
+      {/* Bottom nav — phone, floating bar with sliding pine pill + badges */}
       <nav
         ref={(el) => {
           bottom.containerRef.current = el;
         }}
         aria-label="Dashboard"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-white/90 backdrop-blur-md lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        className="fixed inset-x-3 bottom-3 z-40 overflow-hidden rounded-[1.6rem] border border-line/80 bg-white/90 shadow-[0_18px_40px_-16px_rgba(12,43,38,0.45)] backdrop-blur-md lg:hidden"
+        style={{ marginBottom: "env(safe-area-inset-bottom)" }}
       >
         {bottom.box && (
           <span
             aria-hidden="true"
-            className="absolute vk-panel-mist"
+            className="absolute rounded-3xl shadow-[0_10px_22px_-10px_rgba(12,43,38,0.7)]"
             style={{
               ...bottom.pillStyle,
               top: (bottom.box?.top ?? 0) + 5,
-              left: (bottom.box?.left ?? 0) + 6,
-              width: Math.max((bottom.box?.width ?? 0) - 12, 0),
+              left: (bottom.box?.left ?? 0) + 5,
+              width: Math.max((bottom.box?.width ?? 0) - 10, 0),
               height: Math.max((bottom.box?.height ?? 0) - 10, 0),
+              background: "linear-gradient(160deg, #11453c, #0c2b26 70%)",
             }}
           />
         )}
         <div className="relative grid grid-cols-6">
           {BOTTOM_NAV.map((item) => {
             const active = isActive(pathname, item.href);
+            const count = bottomBadge(item.href);
             return (
               <Link
                 key={item.href}
@@ -451,17 +705,26 @@ function Shell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`relative z-10 flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-2.5 text-[11px] font-semibold transition-colors sm:text-xs ${
-                  active ? "text-jade" : "text-muted"
+                  active ? "text-white" : "text-muted"
                 }`}
               >
                 <span
+                  aria-hidden="true"
                   className={`text-base leading-none transition-transform duration-300 ${
-                    active ? "-translate-y-px scale-110" : ""
+                    active ? "-translate-y-px scale-110 text-mint" : ""
                   }`}
                 >
                   {item.icon}
                 </span>
                 <span className="max-w-full truncate">{navLabel(item.label)}</span>
+                {count > 0 && (
+                  <span
+                    className="vk-num absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold leading-none text-amber-950"
+                    aria-label={`${count} ${bn ? "বিষয়ে নজর দরকার" : "need attention"}`}
+                  >
+                    {count}
+                  </span>
+                )}
               </Link>
             );
           })}

@@ -8,6 +8,8 @@
  * pricing seat slider, pine footer with giant ভাড়া খাতা wordmark.
  * Real functionality kept: code entry navigates to /building/[code],
  * EN/BN i18n, Manager/Resident wording, Pine/Jade/Mint brand.
+ * Scaled up (1280px container) with hero trust strip, feature chips
+ * and a rich multi-column footer per Sir's feedback.
  */
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -84,7 +86,27 @@ export default function Home() {
     [`302 · Sakib`, t("homeDue"), "#B06F00", "1.3s"],
     [`401 · Tanvir`, t("homeOverdue"), "#D0473B", "2s"],
     [`402 · Hasan`, t("homePaid"), "#0B7558", "2.7s"],
+    [`403 · Nabil`, t("homePaid"), "#0B7558", "3.4s"],
+    [`501 · Arif`, t("homeDue"), "#B06F00", "4.1s"],
   ];
+
+  const chips: string[] = bn
+    ? ["বিকাশ TrxID যাচাই", "হোয়াটসঅ্যাপ রিমাইন্ডার", "বাসিন্দার লগইন লাগে না", "English / বাংলা"]
+    : ["bKash TrxID check", "WhatsApp reminders", "Residents need no login", "English / বাংলা"];
+
+  const stats: [string, string][] = bn
+    ? [
+        [`${num(100)}`, "নমুনা ভবনের সিট"],
+        [`${num(85)}/${num(100)}`, "এই মাসে সংগৃহীত"],
+        [`৳${num(255000)}`, "নমুনা মাসিক আদায়"],
+        [`${num(2)} মাস`, "ফ্রি পাইলট"],
+      ]
+    : [
+        [`${num(100)}`, "seats in the sample building"],
+        [`${num(85)}/${num(100)}`, "collected this month"],
+        [`৳${num(255000)}`, "sample monthly collection"],
+        [`${num(2)} months`, "free pilot to start"],
+      ];
 
   const month: [string, string][] = bn
     ? [
@@ -106,75 +128,124 @@ export default function Home() {
     [t("homeWholeRoom"), 7000],
   ];
 
+  const footerCols: { heading: string; links: [string, string][] }[] = [
+    {
+      heading: bn ? "পণ্য" : "Product",
+      links: [
+        [bn ? "ড্যাশবোর্ড" : "Dashboard", "/dashboard"],
+        [t("tolet"), "/tolet"],
+        [t("pricing"), "/pricing"],
+        [bn ? "পাইলট কিট" : "Pilot Kit", "/dashboard/pilot"],
+      ],
+    },
+    {
+      heading: bn ? "কোম্পানি" : "Company",
+      links: [
+        [t("about"), "/about"],
+        [t("help"), "/help"],
+      ],
+    },
+    {
+      heading: bn ? "সহায়তা" : "Support",
+      links: [
+        [t("help"), "/help"],
+        [t("privacy"), "/privacy"],
+        [t("terms"), "/terms"],
+        [bn ? "ব্যবস্থাপক লগইন" : "Manager login", "/login"],
+      ],
+    },
+  ];
+
   return (
     <main id="main" className="vk-home min-h-screen">
       {/* Floating pill nav */}
       <nav className="vk-home-nav" aria-label="Main">
         <Link href="/" aria-label="VaraKhata home">
-          <Logo markClassName="h-9 w-9" />
+          <Logo markClassName="h-11 w-11" />
         </Link>
-        <div className="m text-sm font-semibold">
+        <div className="m text-base font-semibold">
           <a href="#building" className="transition hover:text-jade">{t("homeNavBuilding")}</a>
           <a href="#month" className="transition hover:text-jade">{t("homeNavMonth")}</a>
           <Link href="/tolet" className="transition hover:text-jade">{t("tolet")}</Link>
           <Link href="/pricing" className="transition hover:text-jade">{t("pricing")}</Link>
         </div>
         <LangToggle />
-        <Link href="/dashboard" className="vk-btn hidden bg-jade px-5 text-sm font-bold text-white sm:inline-flex">
+        <Link href="/dashboard" className="vk-btn hidden bg-jade px-7 py-3 text-base font-bold text-white sm:inline-flex">
           {t("homeStartFree")}
         </Link>
       </nav>
 
       {/* Hero */}
-      <section className="mx-auto grid w-full max-w-[1100px] items-center gap-12 px-5 py-[72px] sm:px-8 lg:grid-cols-[1.1fr_1fr]">
-        <div className="vk-fade-up">
-          <h1 className="vk-home-h1">
-            {t("homeHeroA")} <span className="vk-underline">{t("homeHeroB")}</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-75">{t("homeHeroSub")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="vk-btn bg-jade px-7 py-3.5 text-sm font-bold text-white">
-              {t("homeSeeDashboard")}
-            </Link>
-            <a href="#code" className="vk-btn border px-7 py-3.5 text-sm font-bold" style={{ borderColor: "var(--home-line)", background: "var(--home-card)" }}>
-              {t("homeHaveCode")}
-            </a>
+      <section className="mx-auto w-full max-w-[1280px] px-5 pb-[110px] pt-[88px] sm:px-10">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+          <div className="vk-fade-up">
+            <h1 className="vk-home-h1">
+              {t("homeHeroA")} <span className="vk-underline">{t("homeHeroB")}</span>
+            </h1>
+            <p className="mt-7 max-w-2xl text-xl leading-relaxed opacity-75">{t("homeHeroSub")}</p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <Link href="/dashboard" className="vk-btn bg-jade px-9 py-4 text-base font-bold text-white">
+                {t("homeSeeDashboard")}
+              </Link>
+              <a href="#code" className="vk-btn border px-9 py-4 text-base font-bold" style={{ borderColor: "var(--home-line)", background: "var(--home-card)" }}>
+                {t("homeHaveCode")}
+              </a>
+            </div>
+            <ul className="mt-8 flex flex-wrap gap-2.5" aria-label={bn ? "সুবিধা" : "Features"}>
+              {chips.map((chip) => (
+                <li key={chip} className="vk-home-chip">{chip}</li>
+              ))}
+            </ul>
+            <p className="mt-6 text-base opacity-70">
+              <Link href="/login" className="font-semibold text-jade underline-offset-2 hover:underline">
+                {bn ? "ব্যবস্থাপক লগইন" : "Manager login"}
+              </Link>
+            </p>
           </div>
-          <p className="mt-5 text-sm opacity-70">
-            <Link href="/login" className="font-semibold text-jade underline-offset-2 hover:underline">
-              {bn ? "ব্যবস্থাপক লগইন" : "Manager login"}
-            </Link>
-          </p>
+
+          {/* Ruled notebook ledger */}
+          <div className="vk-khata vk-fade-up" role="img" aria-label={bn ? "নমুনা খাতা" : "Sample ledger"} style={{ animationDelay: "120ms" }}>
+            <div className="vk-khata-row">
+              <b className="text-lg">{t("homeSample")}</b>
+              <span className="rounded-full bg-mist px-4 py-1.5 text-sm font-bold tracking-widest text-pine">FAISAL01</span>
+            </div>
+            {ledger.map(([label, stamp, color, delay]) => (
+              <div key={label} className="vk-khata-row">
+                <span className="text-lg font-medium">{label}</span>
+                <span className="vk-stamp" style={{ color, animationDelay: delay }}>{stamp}</span>
+              </div>
+            ))}
+            <div className="vk-khata-row">
+              <span className="text-base font-semibold opacity-75">
+                {bn ? `মোট · ${num(85)}/${num(100)} সংগৃহীত` : `Total · ${num(85)} of ${num(100)} collected`}
+              </span>
+              <span className="text-2xl font-extrabold">৳{num(255000)}</span>
+            </div>
+          </div>
         </div>
 
-        {/* Ruled notebook ledger */}
-        <div className="vk-khata vk-fade-up" role="img" aria-label={bn ? "নমুনা খাতা" : "Sample ledger"} style={{ animationDelay: "120ms" }}>
-          <div className="vk-khata-row">
-            <b>{t("homeSample")}</b>
-            <span className="rounded-full bg-mist px-3 py-1 text-xs font-bold tracking-widest text-pine">FAISAL01</span>
-          </div>
-          {ledger.map(([label, stamp, color, delay]) => (
-            <div key={label} className="vk-khata-row">
-              <span className="font-medium">{label}</span>
-              <span className="vk-stamp" style={{ color, animationDelay: delay }}>{stamp}</span>
-            </div>
-          ))}
-          <div className="vk-khata-row text-sm opacity-70">
-            <span>{bn ? "৮৫/১০০ সংগৃহীত" : "85 of 100 collected"}</span>
-            <span className="font-bold">৳{num(255000)}</span>
-          </div>
-        </div>
+        {/* Trust strip — sample-building numbers, labelled as sample above */}
+        <Reveal className="mt-16">
+          <dl className="vk-home-stats grid grid-cols-2 lg:grid-cols-4">
+            {stats.map(([value, label]) => (
+              <div key={label} className="vk-home-stat">
+                <dt className="order-2 mt-1 text-base opacity-70">{label}</dt>
+                <dd className="order-1 text-4xl font-extrabold tracking-tight sm:text-5xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
       </section>
 
       {/* Pine building-code band — real entry, navigates to /building/[code] */}
-      <section id="code" className="mx-auto w-full max-w-[1100px] scroll-mt-28 px-5 sm:px-8">
+      <section id="code" className="mx-auto w-full max-w-[1280px] scroll-mt-28 px-5 sm:px-10">
         <Reveal>
-          <div className="vk-code-band flex flex-wrap items-center justify-between gap-6">
-            <div>
-              <h2 className="text-2xl font-bold">{t("homeCodeTitle")}</h2>
-              <p className="mt-1 text-white/70">{t("homeCodeSub")}</p>
+          <div className="vk-code-band flex flex-wrap items-center justify-between gap-8">
+            <div className="max-w-xl">
+              <h2 className="text-3xl font-bold sm:text-4xl">{t("homeCodeTitle")}</h2>
+              <p className="mt-2 text-lg text-white/70">{t("homeCodeSub")}</p>
             </div>
-            <div className="w-full max-w-md">
+            <div className="w-full max-w-xl">
               <BuildingCodeEntry compact />
             </div>
           </div>
@@ -182,19 +253,19 @@ export default function Home() {
       </section>
 
       {/* Tappable building */}
-      <section id="building" className="mx-auto grid w-full max-w-[1100px] scroll-mt-24 items-center gap-12 px-5 py-[72px] sm:px-8 lg:grid-cols-2">
+      <section id="building" className="mx-auto grid w-full max-w-[1280px] scroll-mt-24 items-center gap-14 px-5 py-[110px] sm:px-10 lg:grid-cols-2">
         <Reveal>
           <h2 className="vk-home-h2">{t("homeBuildingTitle")}</h2>
-          <p className="mt-4 text-lg opacity-75">{t("homeBuildingSub")}</p>
-          <h3 aria-live="polite" className="mt-8 text-2xl font-bold text-jade">
+          <p className="mt-5 text-xl leading-relaxed opacity-75">{t("homeBuildingSub")}</p>
+          <h3 aria-live="polite" className="mt-10 text-3xl font-bold text-jade">
             {seat ? `${t("homeRoom")} ${num(seat.room)} · ${statusWord(seat.status)}` : "—"}
           </h3>
         </Reveal>
         <Reveal>
           <div className="vk-roof" aria-hidden />
-          <div className="grid gap-2 pt-2">
+          <div className="grid gap-3 pt-3">
             {[4, 3, 2, 1].map((floor) => (
-              <div key={floor} className="grid grid-cols-4 gap-2">
+              <div key={floor} className="grid grid-cols-4 gap-3">
                 {[1, 2, 3, 4].map((room) => {
                   const status = seatStatus(floor, room);
                   const roomNo = floor * 100 + room;
@@ -219,16 +290,21 @@ export default function Home() {
       </section>
 
       {/* One month timeline */}
-      <section id="month" className="mx-auto grid w-full max-w-[1100px] scroll-mt-24 gap-12 px-5 py-[72px] sm:px-8 lg:grid-cols-2">
+      <section id="month" className="mx-auto grid w-full max-w-[1280px] scroll-mt-24 gap-14 px-5 py-[110px] sm:px-10 lg:grid-cols-2">
         <Reveal>
           <h2 className="vk-home-h2">{t("homeMonthTitle")}</h2>
+          <p className="mt-5 max-w-xl text-xl leading-relaxed opacity-75">
+            {bn
+              ? "বিল থেকে মালিকের রিপোর্ট — পুরো মাসটা এক খাতায়, ধাপে ধাপে।"
+              : "From the first bill to the owner report — the whole month in one khata, step by step."}
+          </p>
         </Reveal>
         <div className="vk-timeline">
           {month.map(([title, body]) => (
             <Reveal key={title}>
               <div>
-                <h3 className="text-xl font-bold">{title}</h3>
-                <p className="mt-1 opacity-75">{body}</p>
+                <h3 className="text-2xl font-bold">{title}</h3>
+                <p className="mt-1.5 text-lg leading-relaxed opacity-75">{body}</p>
               </div>
             </Reveal>
           ))}
@@ -236,21 +312,21 @@ export default function Home() {
       </section>
 
       {/* To-Let tickets */}
-      <section id="tolet" className="mx-auto w-full max-w-[1100px] scroll-mt-24 px-5 py-[72px] sm:px-8">
+      <section id="tolet" className="mx-auto w-full max-w-[1280px] scroll-mt-24 px-5 py-[110px] sm:px-10">
         <h2 className="vk-home-h2">{t("homeToLetTitle")}</h2>
-        <p className="mt-3 opacity-75">
+        <p className="mt-4 text-lg opacity-75">
           <Link href="/tolet" className="font-semibold text-jade underline-offset-2 hover:underline">
             {t("homeSampleListings")} →
           </Link>
         </p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:grid-cols-3">
           {tickets.map(([label, price]) => (
             <Reveal key={label}>
               <Link href="/tolet" className="vk-ticket">
-                <span className="font-semibold opacity-80">{label}</span>
+                <span className="text-lg font-semibold opacity-80">{label}</span>
                 <strong className="vk-ticket-price">
                   ৳{num(price)}
-                  <small className="text-sm font-semibold opacity-60">{t("homePerMonth")}</small>
+                  <small className="text-base font-semibold opacity-60">{t("homePerMonth")}</small>
                 </strong>
               </Link>
             </Reveal>
@@ -259,19 +335,19 @@ export default function Home() {
       </section>
 
       {/* Pricing slider */}
-      <section id="price" className="mx-auto grid w-full max-w-[1100px] scroll-mt-24 items-center gap-12 px-5 py-[72px] sm:px-8 lg:grid-cols-2">
+      <section id="price" className="mx-auto grid w-full max-w-[1280px] scroll-mt-24 items-center gap-14 px-5 py-[110px] sm:px-10 lg:grid-cols-2">
         <Reveal>
           <h2 className="vk-home-h2">{t("homePriceTitle")}</h2>
-          <p className="mt-4 text-lg opacity-75">{t("homePriceSub")}</p>
-          <Link href="/pricing" className="mt-4 inline-block font-semibold text-jade underline-offset-2 hover:underline">
+          <p className="mt-5 text-xl leading-relaxed opacity-75">{t("homePriceSub")}</p>
+          <Link href="/pricing" className="mt-5 inline-block text-lg font-semibold text-jade underline-offset-2 hover:underline">
             {t("pricing")} →
           </Link>
         </Reveal>
         <Reveal>
           <div className="vk-ticket">
-            <label htmlFor="home-seats" className="flex items-center justify-between font-semibold">
+            <label htmlFor="home-seats" className="flex items-center justify-between text-lg font-semibold">
               <span>{t("homeSeats")}</span>
-              <span className="tabular">{num(seats)}</span>
+              <span className="tabular text-2xl font-extrabold">{num(seats)}</span>
             </label>
             <input
               id="home-seats"
@@ -281,32 +357,106 @@ export default function Home() {
               step={10}
               value={seats}
               onChange={(e) => setSeats(Number(e.target.value))}
-              className="mt-4 w-full accent-jade"
+              className="mt-6 h-2 w-full accent-jade"
               aria-label={t("homeSeats")}
             />
             <strong className="vk-ticket-price tabular">
               ৳{num(displayPrice)}
-              <small className="text-sm font-semibold opacity-60">{t("homePerMonth")}</small>
+              <small className="text-base font-semibold opacity-60">{t("homePerMonth")}</small>
             </strong>
           </div>
         </Reveal>
       </section>
 
-      {/* Pine footer, giant wordmark */}
-      <footer className="vk-home-footer px-5 pb-8 pt-[72px] sm:px-8">
-        <div className="mx-auto w-full max-w-[1100px]">
-          <h2 className="vk-home-h2">{t("homeFooterCta")}</h2>
-          <Link href="/dashboard" className="vk-btn mt-6 bg-jade px-7 py-3.5 text-sm font-bold text-white">
-            {t("homeStartFree")}
-          </Link>
+      {/* Rich pine footer, giant wordmark */}
+      <footer className="vk-home-footer px-5 sm:px-10">
+        <div className="mx-auto w-full max-w-[1280px]">
+          {/* Top CTA row */}
+          <div className="flex flex-wrap items-end justify-between gap-8 border-b border-white/10 py-16">
+            <div className="max-w-2xl">
+              <h2 className="vk-home-h2">{t("homeFooterCta")}</h2>
+              <p className="mt-4 text-xl leading-relaxed text-white/70">
+                {bn
+                  ? "প্রথম দুই মাস ফ্রি পাইলট। বাসিন্দারা বিল্ডিং কোড দিয়েই ঢোকেন — কোনো লগইন লাগে না।"
+                  : "Start with a two-month free pilot. Residents enter with a building code — never a login."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/dashboard" className="vk-btn bg-jade px-9 py-4 text-base font-bold text-white">
+                {t("homeStartFree")}
+              </Link>
+              <a href="#code" className="vk-btn border border-white/25 px-9 py-4 text-base font-bold text-white transition hover:border-mint hover:text-mint">
+                {t("homeHaveCode")}
+              </a>
+            </div>
+          </div>
+
+          {/* Link columns */}
+          <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr_1.3fr]">
+            <div>
+              <Link href="/" aria-label="VaraKhata home" className="inline-block">
+                <Logo tone="light" markClassName="h-12 w-12" />
+              </Link>
+              <p className="mt-5 max-w-sm text-lg leading-relaxed text-white/70">
+                {bn
+                  ? "ভবন, রুম, সিট আর মাসিক ভাড়া আদায় — ব্যবস্থাপকের খাতা, এবার গোছানো।"
+                  : "Buildings, rooms, seats and monthly collections — the manager's khata, kept properly."}
+              </p>
+              <p className="mt-5 flex flex-wrap gap-2.5" aria-label={bn ? "ভাষা" : "Languages"}>
+                <span className="vk-footer-chip">English</span>
+                <span className="vk-footer-chip">বাংলা</span>
+              </p>
+              <p className="mt-5 text-base font-semibold text-mint">
+                {bn ? "বাংলাদেশে তৈরি" : "Made in Bangladesh"}
+              </p>
+            </div>
+
+            {footerCols.map((col) => (
+              <nav key={col.heading} aria-label={col.heading}>
+                <h3 className="vk-footer-h">{col.heading}</h3>
+                <ul className="mt-5 space-y-3.5">
+                  {col.links.map(([label, href]) => (
+                    <li key={`${col.heading}-${href}-${label}`}>
+                      <Link href={href} className="vk-footer-link">{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+
+            <div>
+              <h3 className="vk-footer-h">{bn ? "যোগাযোগ" : "Contact"}</h3>
+              <p className="mt-5 text-lg leading-relaxed text-white/70">
+                {bn
+                  ? "বাসিন্দা হলে বিল্ডিং কোড দিয়ে ঢুকুন। ব্যবস্থাপক হলে লগইন করুন।"
+                  : "Residents enter with a building code. Managers sign in to their dashboard."}
+              </p>
+              <ul className="mt-5 space-y-3.5">
+                <li>
+                  <a href="#code" className="vk-footer-link">{bn ? "বিল্ডিং কোড দিন" : "Enter a building code"}</a>
+                </li>
+                <li>
+                  <Link href="/login" className="vk-footer-link">{bn ? "ব্যবস্থাপক লগইন" : "Manager login"}</Link>
+                </li>
+                <li>
+                  <Link href="/help" className="vk-footer-link">{bn ? "সাহায্য কেন্দ্র" : "Help centre"}</Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
           <div className="big font-bangla" aria-hidden="true">ভাড়া খাতা</div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/70">
-            <Link href="/about" className="transition hover:text-mint">{t("about")}</Link>
-            <Link href="/help" className="transition hover:text-mint">{t("help")}</Link>
-            <Link href="/privacy" className="transition hover:text-mint">{t("privacy")}</Link>
-            <Link href="/terms" className="transition hover:text-mint">{t("terms")}</Link>
-            <Link href="/pricing" className="transition hover:text-mint">{t("pricing")}</Link>
-          </nav>
+
+          {/* Bottom bar */}
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 py-8 text-base text-white/60">
+            <p>© 2027 VaraKhata. {bn ? "সর্বস্বত্ব সংরক্ষিত।" : "All rights reserved."}</p>
+            <p className="font-semibold text-white/75">{bn ? "বাংলাদেশে তৈরি" : "Made in Bangladesh"}</p>
+            <nav aria-label={bn ? "আইনি" : "Legal"} className="flex flex-wrap gap-x-6 gap-y-2 font-medium">
+              <Link href="/privacy" className="transition hover:text-mint">{t("privacy")}</Link>
+              <Link href="/terms" className="transition hover:text-mint">{t("terms")}</Link>
+              <Link href="/help" className="transition hover:text-mint">{t("help")}</Link>
+            </nav>
+          </div>
         </div>
       </footer>
       <InstallPrompt />
